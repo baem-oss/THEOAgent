@@ -1,6 +1,6 @@
 """
 title: THEOAgent SourceGuard v2 – Core DEV
-version: 0.4.3
+version: 0.4.4
 description: AP3c – Native Modellschleife mit Knowledge, Web und Freeze; nur freigegebenes DEV-Testprofil.
 """
 import asyncio
@@ -268,6 +268,32 @@ def web_provenance(trace):
     return summary
 
 
+SEARCH_SUMMARY_MARKER = '\n\n---\n**Rechercheverlauf dieser Antwort**'
+
+
+def search_provenance(trace):
+    """Ausgeführte Suchschritte und bestätigte Rückgaben zählen, ohne Lektüre zu behaupten."""
+    labels = (
+        ('list_knowledge', 'Wissensbestand'),
+        ('grep_knowledge_files', 'Textsuche'),
+        ('query_knowledge_files', 'Semantische Wissenssuche'),
+        ('search_web', 'Websuche'),
+    )
+    lines = []
+    for name, label in labels:
+        events = [e for e in trace['events'] if isinstance(e, dict)
+                  and e.get('event') == 'tool_result' and e.get('name') == name
+                  and e.get('executed') is True]
+        if events:
+            delivered = sum(e.get('status') == 'returned' and e.get('submitted') is True
+                            and e.get('response_received') is True for e in events)
+            lines.append(f'- {label}: {len(events)} ausgeführt, {delivered} reguläre Rückgaben mit nachfolgender Modellantwort')
+    if not lines:
+        return ''
+    return (SEARCH_SUMMARY_MARKER + ' (technischer Nachweis, keine Originallektüre- oder Belegbestätigung)\n'
+            + '\n'.join(lines))
+
+
 def provenance_summary(trace):
     """Abrufnachweise dieses Antwortlaufs anzeigen, ohne fachliche Belegverwendung zu behaupten."""
     lines = []
@@ -302,10 +328,11 @@ def provenance_summary(trace):
             text += ' – Titel nicht verfügbar'
         if text not in lines:
             lines.append(text)
+    searches = search_provenance(trace)
     if not lines:
-        return web_provenance(trace)
+        return web_provenance(trace) + searches
     return ('\n\n---\n**Dokumentabrufe dieser Antwort** (technischer Nachweis, '
-            'keine fachliche Belegprüfung)\n' + '\n'.join('- ' + line for line in lines)) + web_provenance(trace)
+            'keine fachliche Belegprüfung)\n' + '\n'.join('- ' + line for line in lines)) + web_provenance(trace) + searches
 
 
 def transient(exc):
@@ -314,7 +341,7 @@ def transient(exc):
 
 
 def strip_historical_diagnostics(messages):
-    """Nur abschließende technische JSON-Diagnosen früherer Assistentenantworten entfernen."""
+    """Abschlussdiagnosen entfernen, kompakte Suchnachweise aus älteren Läufen erhalten."""
     marker = '\n\n---\nTechnische Diagnose (kein fachliches Prüfsiegel)\n```json\n'
     cleaned = []
     for message in messages:
@@ -332,6 +359,9 @@ def strip_historical_diagnostics(messages):
                         and isinstance(trace.get('available_tools'), list)
                         and type(trace.get('model_calls')) is int and type(trace.get('tool_calls')) is int
                         and isinstance(trace.get('status'), str) and isinstance(trace.get('reason'), str)):
+                    # Bei älteren Antworten den fehlenden Suchnachweis aus der Diagnose ergänzen.
+                    if SEARCH_SUMMARY_MARKER not in prefix:
+                        prefix += search_provenance(trace)
                     message = dict(message, content=prefix)
         cleaned.append(message)
     return cleaned
@@ -345,7 +375,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
     dialog = redact(strip_historical_diagnostics(messages), secrets)
     eligible = {k: v for k, v in tools.items() if (allow_tools and k in NAMES) or (allow_web and k in WEB_NAMES)}
     schemas = prepare_tools(eligible, allow_web=allow_web)
-    trace = {'version': '0.4.3', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
+    trace = {'version': '0.4.4', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
     pending = []
     seen = set()
     retried = False
@@ -416,6 +446,15 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
         if not calls:
             if not isinstance(content, str) or not content.strip():
                 return fallback('empty_response')
+            # Nur das beobachtete serialisierte Aufrufmuster abfangen.
+            # Fachtext davor erhalten; den technischen Aufruf keinesfalls ausführen.
+            fragment = re.search(r'<\|tool_call(?:\|)?>\s*call:', content)
+            if fragment:
+                prefix = content[:fragment.start()].rstrip()
+                if not prefix:
+                    return fallback('serialized_tool_call')
+                return finish(prefix + '\n\nHinweis: Die Bearbeitung ist technisch unvollständig.',
+                              'INCOMPLETE', 'serialized_tool_call')
             if reason != 'stop' or incomplete_reason:
                 return finish(content + '\n\nHinweis: Die Bearbeitung ist technisch unvollständig.', 'INCOMPLETE', incomplete_reason or 'non_stop')
             return finish(content, 'COMPLETED', 'stop')
@@ -645,6 +684,7 @@ def adopt_prior(state, command, prior):
         for marker in ('\n\n---\n**Dokumentabrufe dieser Antwort**',
                        '\n\n---\n**Webtextabrufe dieser Antwort**',
                        '\n\n---\n**Nicht verifizierte Webwerkzeug-Rückgaben**',
+                       SEARCH_SUMMARY_MARKER,
                        '\n\n---\nTechnische Diagnose (kein fachliches Prüfsiegel)'):
             text = text.split(marker, 1)[0]
     spans = section_spans(text)
@@ -697,7 +737,7 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
         # Revisionen ohne verwaltete Arbeitsfassung bleiben normale Modellaufträge.
         return None
     result = workspace_action(state, command)
-    trace = {'version': '0.4.3', 'events': [], 'model_calls': 0, 'tool_calls': 0,
+    trace = {'version': '0.4.4', 'events': [], 'model_calls': 0, 'tool_calls': 0,
              'available_tools': [], 'status': 'COMPLETED', 'reason': 'workspace_' + result,
              'duration_ms': round((time.perf_counter()-started)*1000, 1)}
     if result == 'adopted':
