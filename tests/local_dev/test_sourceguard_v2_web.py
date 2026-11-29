@@ -51,9 +51,10 @@ class WebTests(unittest.IsolatedAsyncioTestCase):
         _, trace = await self.run_web('search_web', {'content': 'snippet', 'final_url': 'https://example.org/'})
         self.assertEqual(trace['tool_calls'], 1)
         summary = core.provenance_summary(trace)
-        self.assertIn('Websuche: 1 ausgeführt, 1 reguläre', summary)
+        self.assertIn('Websuche: 1 Aufruf(e), davon 1 mit regulärer', summary)
         self.assertNotIn('Webtextabrufe dieser Antwort', summary)
         self.assertNotIn('snippet', summary)
+        self.assertNotIn('example.org', summary)
 
     # Angefragte URL und tatsächlich zurückgegebene URL unterscheiden.
     async def test_effective_url(self):

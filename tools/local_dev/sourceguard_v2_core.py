@@ -1,7 +1,7 @@
 """
 title: THEOAgent SourceGuard v2 – Core DEV
 version: 0.4.4
-description: AP3c – Native Modellschleife mit Knowledge, Web und Freeze; nur freigegebenes DEV-Testprofil.
+description: Native Modellschleife mit Knowledge, Web, Freeze und kompakter Rechercheprovenienz; nur freigegebenes DEV-Testprofil.
 """
 import asyncio
 import inspect
@@ -287,7 +287,7 @@ def search_provenance(trace):
         if events:
             delivered = sum(e.get('status') == 'returned' and e.get('submitted') is True
                             and e.get('response_received') is True for e in events)
-            lines.append(f'- {label}: {len(events)} ausgeführt, {delivered} reguläre Rückgaben mit nachfolgender Modellantwort')
+            lines.append(f'- {label}: {len(events)} Aufruf(e), davon {delivered} mit regulärer Rückgabe und nachfolgender Modellantwort')
     if not lines:
         return ''
     return (SEARCH_SUMMARY_MARKER + ' (technischer Nachweis, keine Originallektüre- oder Belegbestätigung)\n'
@@ -450,6 +450,8 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
             # Fachtext davor erhalten; den technischen Aufruf keinesfalls ausführen.
             fragment = re.search(r'<\|tool_call(?:\|)?>\s*call:', content)
             if fragment:
+                if incomplete_reason:
+                    trace['prior_reason'] = incomplete_reason
                 prefix = content[:fragment.start()].rstrip()
                 if not prefix:
                     return fallback('serialized_tool_call')

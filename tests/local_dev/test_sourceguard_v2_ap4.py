@@ -40,7 +40,7 @@ class AP4Tests(unittest.IsolatedAsyncioTestCase):
                  'available_tools': [], 'model_calls': 4, 'tool_calls': 3,
                  'status': 'COMPLETED', 'reason': 'stop'}
         summary = core.search_provenance(trace)
-        self.assertIn('Textsuche: 3 ausgeführt, 1 reguläre', summary)
+        self.assertIn('Textsuche: 3 Aufruf(e), davon 1 mit regulärer', summary)
         marker = '\n\n---\nTechnische Diagnose (kein fachliches Prüfsiegel)\n'
         tail = marker + chr(96)*3 + 'json\n' + json.dumps(trace) + '\n' + chr(96)*3
         for prefix in ('Fachtext', 'Fachtext' + summary):
@@ -58,7 +58,7 @@ class AP4Tests(unittest.IsolatedAsyncioTestCase):
         offered = web('search_web', 'CANARY_TEXT')
         _, trace = await core.run_core([], offered, complete, allow_web=True)
         summary = core.provenance_summary(trace)
-        self.assertIn('Websuche: 1 ausgeführt, 1 reguläre', summary)
+        self.assertIn('Websuche: 1 Aufruf(e), davon 1 mit regulärer', summary)
         self.assertNotIn('CANARY', summary)
 
     async def test_serialized_after_budget(self):
@@ -71,6 +71,7 @@ class AP4Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(trace['status'], 'INCOMPLETE')
         self.assertEqual(trace['reason'], 'serialized_tool_call')
         self.assertEqual(trace['tool_calls'], 1)
+        self.assertEqual(trace['prior_reason'], 'budget')
         self.assertNotIn('search_web', answer)
 
     def test_workspace_adoption_excludes_search_summary(self):
