@@ -61,6 +61,18 @@ class AP4Tests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('Websuche: 1 ausgeführt, 1 reguläre', summary)
         self.assertNotIn('CANARY', summary)
 
+    async def test_serialized_after_budget(self):
+        async def complete(dialog, schemas, allow):
+            if allow:
+                return response(calls=[call('search_web', {'query': 'test'})], reason='tool_calls')
+            return response('<|tool_call>call:search_web{}')
+        answer, trace = await core.run_core([], web('search_web', 'text'), complete,
+                                            allow_web=True, max_calls=1)
+        self.assertEqual(trace['status'], 'INCOMPLETE')
+        self.assertEqual(trace['reason'], 'serialized_tool_call')
+        self.assertEqual(trace['tool_calls'], 1)
+        self.assertNotIn('search_web', answer)
+
     def test_workspace_adoption_excludes_search_summary(self):
         text = '## Einleitung\n\nText.\n'
         state = {'text': '', 'approved': set(), 'frozen': set()}

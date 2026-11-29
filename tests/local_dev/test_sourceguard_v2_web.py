@@ -1,6 +1,6 @@
 # Name: test_sourceguard_v2_web.py
 # Funktion: Regression des nativen Webdispatchers und der Abrufnachweise.
-# Version: 0.4.3
+# Version: 0.4.4
 
 import unittest
 from test_sourceguard_v2_core import core, response, call, tools
@@ -50,7 +50,10 @@ class WebTests(unittest.IsolatedAsyncioTestCase):
     async def test_search_not_read(self):
         _, trace = await self.run_web('search_web', {'content': 'snippet', 'final_url': 'https://example.org/'})
         self.assertEqual(trace['tool_calls'], 1)
-        self.assertEqual(core.provenance_summary(trace), '')
+        summary = core.provenance_summary(trace)
+        self.assertIn('Websuche: 1 ausgeführt, 1 reguläre', summary)
+        self.assertNotIn('Webtextabrufe dieser Antwort', summary)
+        self.assertNotIn('snippet', summary)
 
     # Angefragte URL und tatsächlich zurückgegebene URL unterscheiden.
     async def test_effective_url(self):
