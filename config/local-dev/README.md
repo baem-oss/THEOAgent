@@ -1,0 +1,27 @@
+# Lokale DEV-Fachkonfiguration – AP4-Vorbereitung
+
+Stand 29.11.2026. Technisch bereinigte Arbeitskonfiguration, keine fachliche Abnahme. PO bestätigt v0.3.11 als Ausgangsreferenz und beauftragt technische Schulden zu beseitigen. Basis f199251a909cb8443356502d461b7da4a423fc16.
+
+- [Systemprompt v0.4.0](SYSTEMPROMPT_v0.4.0.md), abgeleitet aus [v0.3.11](../../docs/drs-ki/THEOAGENT_DEV_SYSTEMPROMPT_v0.3.11.md) (Blob 2548f17fd3ac93c2df563f8e6b09a3943de97487); PO übermittelte im Chat zusätzlich den Prompttext. Kein maschineller Bytevergleich mit dem installierten Profil.
+- [Core v0.4.3](https://github.com/baem-oss/THEOAgent/blob/c2bda8860fecf93b9ba7e90fd49cb5cf77e13f59/tools/local_dev/sourceguard_v2_core.py) bleibt unverändert.
+- Sieben Skills aus config/drs-ki/skills übernommen; sechs bytegleich im API-Text, Quellenprüfung gezielt technisch angepasst. Historische Dateien bleiben unverändert.
+
+## Änderungen
+
+Entfernt: alte separate SourceGuard-Toolverträge und Statuscodes, DRS-spezifische Werkzeuglisten und fixe Korpusbehauptung, obligatorischer Skill-Ladeworkaround, alter F-C1-Folgefrage-Workaround, starre Suchreihenfolge und Acht-Aufrufe-Deckel im Quellenprüfungs-Skill. Native Toolauswahl und Ressourcenbudgets liegen beim vorhandenen Core/Modell. Nachweisstufen und optionale Druckseiten entsprechend freigegebener Baseline v2.0.0; keine neuen fachlichen Kriterien. Vertraulichkeit, Krisenregeln, Freeze und Quellenwahrheit erhalten. Menschliche Prüfung bei folgenreichen Aussagen bleibt.
+
+## Installation und Grenzen
+
+Im lokalen THEOAgent-Profil den Systemprompt durch v0.4.0 ersetzen und die sieben lokalen Skillfassungen zuweisen bzw. bestehende sechs unveränderte Skills wiederverwenden. Alte separate SourceGuard-Funktionen nicht zusätzlich zuweisen. Core-Valves native/web nur bei bestätigter Zulässigkeit und passender Betreiberkonfiguration aktivieren. Core v0.4.3 ist ein synthetisches DEV-Profil; keine ungeklärten geschützten Fachtexte oder personenbezogenen Daten übertragen. Klippert-Fälle erst nach konkreter Rechte-/Providerfreigabe; sonst BLOCKED. Dauerhaft sichtbaren Anonymisierungshinweis und Datenfluss vor Modellübermittlung separat prüfen. Die Konfiguration installiert keine Tools und ersetzt keine Rechteprüfung.
+
+Statische Prüfung in der Repository-Operation: sieben Skills vorhanden, sechs unverändert, alte Funktionsnamen im neuen Prompt und Quellenprüfungs-Skill nicht vorhanden, zentrale Schutzregeln im Prompt erhalten, Core-Blob unverändert. Kein neuer Offline-Code-Test, keine lokale Installation, kein Live-Test; AP4-Ausführung offen. AP5 fachliche Festlegung bleibt offen. Keine Baseline-Änderung und kein Merge nach main.
+
+## Herkunft der Skills (Git-Blobs am Ausgangscommit)
+
+- exegese-homiletischer-arbeitsgang: 0bd4beee7359823986b7acac898c7a7e7349dd4e
+- homiletik: 79d386a460f535dd4083eef9b0fef1f3abc870e0
+- liturgische-texte: dbc31ca8bbe7947421bac201af9c8ea56d683446
+- pastorale-sensibilitaet: d647f0a94dbe98c9f0ba95e5745c83335f677284
+- qualitaetskontrolle: e806a626807b57d80c081d3b1f0910204ee5a22c
+- theologische-grundlagen: 12ee540127f5fc869f6a6b88142e34848551163d
+- theologische-quellenpruefung: afbef2fa4495d0f41a962c65ec6e5bd34656f5ae
