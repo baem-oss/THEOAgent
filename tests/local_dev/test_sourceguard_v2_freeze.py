@@ -184,7 +184,7 @@ class FreezeTests(unittest.IsolatedAsyncioTestCase):
                 h.append(assistant(answer))
                 self.assertIn('Technische Diagnose', answer)
                 trace = json.loads(answer.split('```json\n')[-1].split('\n```')[0])
-                self.assertEqual(trace['version'], '0.3.0')
+                self.assertEqual(trace['version'], '0.4.0')
             self.assertEqual(len(calls), 2)
             self.assertEqual(core.work_text(h[5]['content']), DOC.replace('Wir gehen weiter.', 'Wir gehen.'))
             self.assertIn('nicht ausgeführt', h[7]['content'])
