@@ -1,9 +1,14 @@
+# Name: test_sourceguard_v2_core.py
+# Funktion: Regression der Modellschleife, Fehlerpfade und Knowledge-Abrufnachweise.
+# Version: 0.4.0
+
 import asyncio
 import json
 import unittest
 import importlib.util
 from pathlib import Path
 
+# Den Core direkt aus dem Repository laden; keine echte OpenWebUI-Verbindung.
 p = Path(__file__).resolve().parents[2] / 'tools/local_dev/sourceguard_v2_core.py'
 spec = importlib.util.spec_from_file_location('core', p)
 core = importlib.util.module_from_spec(spec)
@@ -11,6 +16,7 @@ spec.loader.exec_module(core)
 run_core, Pipe = core.run_core, core.Pipe
 
 
+# Modellantworten und Werkzeugaufrufe für die Tests nachbilden.
 def response(text=None, calls=None, reason='stop'):
     return {'choices': [{'message': {'content': text, 'tool_calls': calls}, 'finish_reason': reason}]}
 
@@ -32,6 +38,7 @@ class CoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(answer, 'Fürbitte')
         self.assertEqual(trace['model_calls'], 1)
 
+    # Werkzeugantwort und Call-ID müssen im nächsten Modellaufruf ankommen.
     async def test_roundtrip(self):
         async def complete(dialog, schemas, allow):
             if not dialog:
@@ -59,6 +66,7 @@ class CoreTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(answer, 'Teilantwort')
             self.assertEqual(trace['tool_calls'], int(bad == call()))
 
+    # Doppelte Call-IDs dürfen keinen Werkzeugaufruf auslösen.
     async def test_invalid_ids(self):
         async def complete(dialog, schemas, allow):
             if allow:
@@ -113,6 +121,7 @@ class CoreTests(unittest.IsolatedAsyncioTestCase):
     async def test_disabled_profile(self):
         self.assertIn('nicht freigegeben', await Pipe().pipe({}))
 
+    # Nur Metadaten und tatsächliche Rückgabegrenzen im Abrufnachweis ausweisen.
     async def test_read_provenance(self):
         async def complete(dialog, schemas, allow):
             if not dialog:
@@ -155,6 +164,7 @@ class CoreTests(unittest.IsolatedAsyncioTestCase):
                                   complete, allow_tools=True, input_bytes=2000)
         self.assertEqual(core.provenance_summary(trace), '')
 
+    # Historische Abrufhinweise nicht als neue Lektüre behandeln.
     async def test_followup_no_new_read(self):
         history = [{'role': 'assistant', 'content': 'Dokumentabrufe dieser Antwort: Test.md'},
                    {'role': 'user', 'content': 'Welche Quelle war das?'}]

@@ -1,7 +1,7 @@
 """
 title: THEOAgent SourceGuard v2 – Core DEV
 version: 0.4.0
-description: AP3c. Native model loop; synthetic DEV configuration only.
+description: AP3c – Native Modellschleife mit Knowledge, Web und Freeze; nur freigegebenes DEV-Testprofil.
 """
 import asyncio
 import inspect
@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, Field
 from jsonschema import Draft7Validator
 
+# Nur die ausdrücklich vorgesehenen nativen Werkzeuge anbieten.
 NAMES = ('view_skill', 'list_knowledge', 'grep_knowledge_files',
          'query_knowledge_files', 'view_knowledge_file')
 WEB_NAMES = ('search_web', 'fetch_url')
@@ -69,7 +70,7 @@ def prepare_tools(tools, *, allow_web=False):
         params = fn.get('parameters')
         if not isinstance(params, dict) or params.get('type') != 'object':
             continue
-        # No remote schema references or model-provided schema.
+        # Keine entfernten Schema-Referenzen oder vom Modell gelieferten Schemata zulassen.
         if '"$ref"' in pack(params):
             continue
         try:
@@ -86,6 +87,7 @@ def validate_args(args, schema):
         return False
     if not Draft7Validator(params).is_valid(args):
         return False
+    # Numerische Abrufparameter zusätzlich zum Werkzeugschema begrenzen.
     for key in ('start_line', 'end_line', 'max_chars', 'count'):
         if key in args and (type(args[key]) is not int or args[key] < 1):
             return False
@@ -101,7 +103,8 @@ def validate_args(args, schema):
 
 
 def read_metadata(name, args, obj):
-    """Record only tool-returned metadata; requested identity is not verified identity."""
+    """Angefragte und zurückgegebene Metadaten getrennt erfassen; die Anfrage belegt keine Identität."""
+    # Suchtreffer sind keine nachgewiesene Originallektüre.
     if name == 'search_web':
         return {'kind': 'web_search'}
     if name == 'fetch_url':
@@ -130,8 +133,8 @@ def read_metadata(name, args, obj):
 
 
 def web_read_metadata(args, obj):
-    # Native result contract is intentionally conservative until live verification.
-    # Only explicitly returned effective URLs count as such, never request args.
+    # Rückgabeformat bis zum Live-Nachweis bewusst konservativ auswerten.
+    # Nur ausdrücklich zurückgegebene effektive URLs zählen, nicht die angefragte URL.
     info = {'kind': 'web_read', 'returned': {}}
     if isinstance(obj, dict):
         for key in ('final_url', 'effective_url'):
@@ -140,7 +143,7 @@ def web_read_metadata(args, obj):
                 try:
                     parsed = urlsplit(value)
                     if parsed.scheme in ('http', 'https') and parsed.hostname and not parsed.username and not parsed.password:
-                        # Do not publish path query parameters or fragments in diagnostics.
+                        # URLs mit Query-Parametern oder Fragmenten nicht vollständig protokollieren.
                         info['returned']['origin'] = parsed.scheme + '://' + parsed.netloc
                         if not parsed.query and not parsed.fragment and not any(ord(c) < 33 for c in value):
                             info['returned']['effective_url'] = value
@@ -158,6 +161,7 @@ def web_provenance(trace):
     lines = []
     for event in trace['events']:
         info = event.get('read', {})
+        # Nur Textabrufe mit erfolgreicher Rückgabe und nachfolgender Modellantwort anzeigen.
         if (info.get('kind') != 'web_read' or event.get('status') != 'returned'
                 or not event.get('response_received') or not info.get('text_chars')):
             continue
@@ -175,7 +179,7 @@ def web_provenance(trace):
 
 
 def provenance_summary(trace):
-    """Visible turn-local retrieval evidence, not a claim of substantive use."""
+    """Abrufnachweise dieses Antwortlaufs anzeigen, ohne fachliche Belegverwendung zu behaupten."""
     lines = []
     for event in trace['events']:
         info = event.get('read')
@@ -189,7 +193,7 @@ def provenance_summary(trace):
                       if isinstance(returned.get(k), str)), None)
         ident = returned.get('file_id')
         requested = info['requested'].get('file_id')
-        # Plain escaped labels only; no fabricated title, locator or citation.
+        # Metadaten als maskierte Textbezeichnungen ausgeben; keine Fundstellen erfinden.
         def label(value):
             return re.sub(r'([\\\x60*_[\]<>|!#])', r'\\\1', str(value))
         if title:
@@ -222,7 +226,7 @@ def transient(exc):
 async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=10,
                    max_calls=20, input_bytes=48000, max_result_chars=60000, allow_web=False,
                    secrets=(), retry_delay=0.2):
-    """complete(dialog, schemas, allow) returns native completion; no external I/O here."""
+    """Native Modellantwort über den Callback complete beziehen; kein direkter externer Zugriff im Core."""
     started = time.perf_counter()
     dialog = redact(messages, secrets)
     eligible = {k: v for k, v in tools.items() if (allow_tools and k in NAMES) or (allow_web and k in WEB_NAMES)}
@@ -239,7 +243,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
         return redact(answer, secrets), trace
 
     def fits(msgs, offered):
-        # Conservative UTF-8 byte proxy, not an exact tokenizer or provider proof.
+        # Konservative UTF-8-Byte-Grenze, keine exakte Tokenzählung oder Provider-Garantie.
         return len(pack([msgs, offered]).encode('utf-8')) <= input_bytes
 
     def fallback(reason):
@@ -264,6 +268,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
             continue
         while True:
             trace['model_calls'] += 1
+            # Versand und empfangene Modellantwort werden getrennt registriert.
             for event in pending:
                 event['submitted'] = True
             t = time.perf_counter()
@@ -283,6 +288,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                 break
             except Exception as exc:
                 trace['events'].append({'event': 'model_error'})
+                # Bei transientem Modellfehler höchstens einmal wiederholen.
                 if transient(exc) and not retried:
                     retried = True
                     await asyncio.sleep(retry_delay)
@@ -301,7 +307,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
             return finish(content, 'COMPLETED', 'stop')
         if final or not offered or reason != 'tool_calls':
             return fallback('unexpected_calls')
-        # A malformed batch cannot be returned as a valid native dialogue.
+        # Fehlerhafte Aufrufgruppen nicht als gültigen nativen Dialog weitergeben.
         valid = isinstance(calls, list) and all(isinstance(c, dict) and isinstance(c.get('id'), str)
                     and c['id'] and isinstance(c.get('function'), dict) for c in calls)
         ids = [c['id'] for c in calls] if valid else []
@@ -310,7 +316,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
             trace['events'].append({'event': 'batch_rejected'})
             continue
         seen.update(ids)
-        # Do not echo known secrets in provider-generated arguments.
+        # Bekannte Geheimnisse in vom Modell erzeugten Argumenten nicht zurückgeben.
         safe_calls = redact(calls, secrets)
         if any(c['id'] != safe['id'] for c, safe in zip(calls, safe_calls)):
             final, incomplete_reason = True, 'invalid_call_ids'
@@ -335,6 +341,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                     raise ValueError('secret_argument')
                 if not validate_args(args, schemas[name]):
                     raise ValueError('arguments')
+                # Erst nach Prüfung der Argumente den nativen Callable aufrufen.
                 trace['tool_calls'] += 1
                 event['executed'] = True
                 value = tools[name]['callable'](**args)
@@ -353,6 +360,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                 info = read_metadata(name, args, obj)
                 if info:
                     event['read'] = redact(info, secrets)
+                # Überlange Rückgaben explizit ablehnen statt still zu kürzen.
                 if len(raw) > max_result_chars:
                     raw = pack({'error': 'Result too large; request a smaller range.'})
                     event['status'] = 'oversize'
@@ -363,7 +371,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
             event['result_chars'] = len(raw)
             trace['events'].append(event)
             batch.append({'role': 'tool', 'tool_call_id': safe['id'], 'content': raw})
-        # Keep whole native batches or omit explicitly; never cut source text silently.
+        # Aufrufgruppen vollständig übernehmen oder ausdrücklich auslassen; Quelltext nie still kürzen.
         if not fits(dialog + batch, list(schemas.values())):
             final, incomplete_reason = True, 'context_budget'
             continue
@@ -372,14 +380,14 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
     return fallback('budget')
 
 
-# AP3b.2: bounded Markdown workspace, reconstructed from the current chat.
+# AP3b.2: Begrenzte Markdown-Arbeitsfassung aus dem aktuellen Chatverlauf rekonstruieren.
 WORK_START = '**Arbeitsfassung**\n\n'
 WORK_END = '\n\n**Ende der Arbeitsfassung**'
 ALL_SECTIONS = 'diese fassung'
 
 
 def section_spans(text):
-    """Flat level-2 Markdown headings, unique names, no fenced blocks."""
+    """Eindeutige Markdown-Überschriften der Ebene 2 erkennen; keine verschachtelten oder Codeblöcke."""
     if not isinstance(text, str) or not text or '\r' in text or '```' in text or '~~~' in text:
         return {}
     if WORK_START in text or WORK_END in text or redact(text) != text:
@@ -409,14 +417,14 @@ def work_text(answer):
     if not answer.startswith(WORK_START) or WORK_END not in answer:
         return None
     text, suffix = answer[len(WORK_START):].split(WORK_END, 1)
-    # The engine may append its ordinary diagnostics/provenance, not work content.
+    # Nach der Arbeitsfassung sind Diagnose und Abrufnachweise zulässig, kein weiterer Arbeitstext.
     if suffix and not suffix.startswith('\n\n---\n'):
         return None
     return text if section_spans(text) else None
 
 
 def freeze_command(text):
-    """Small natural-language contract, no model-inferred status transitions."""
+    """Explizite deutschsprachige Statusbefehle erkennen; keine Statusentscheidung durch das Modell."""
     if not isinstance(text, str):
         return None
     match = re.fullmatch(r'Verwende (?:die )?folgende Arbeitsfassung:[ \t]*\n([\s\S]+)', text, re.I)
@@ -453,7 +461,7 @@ def freeze_command(text):
 
 
 def revision_text(text, target, replacement):
-    """Replace only the body of one existing section; preserve its heading."""
+    """Nur den Text des benannten Abschnitts ersetzen und seine Überschrift beibehalten."""
     spans = section_spans(text)
     if target not in spans or not isinstance(replacement, str):
         return None
@@ -472,7 +480,7 @@ def revision_text(text, target, replacement):
 
 
 def valid_revision(old, new, target):
-    """Replay only a matching assistant revision; all other bytes must match."""
+    """Nur passende Revisionen übernehmen; alle übrigen Textbereiche müssen exakt gleich sein."""
     a, b = section_spans(old), section_spans(new)
     if target not in a or list(a) != list(b):
         return False
@@ -492,6 +500,7 @@ def workspace_action(state, command):
     targets = set(spans) if target == ALL_SECTIONS else {target}
     if not spans or not targets <= set(spans):
         return 'unknown'
+    # Freeze und Freigabe sind unabhängige Zustände.
     if action == 'freeze':
         state['frozen'].update(targets)
         return 'frozen'
@@ -527,7 +536,7 @@ def adopt_prior(state, command, prior):
 
 
 def workspace_context(messages):
-    """Reconstruct status from user messages, never assistant status assertions."""
+    """Status aus Nutzeranweisungen rekonstruieren, nicht aus Behauptungen des Assistenten."""
     state = {'text': '', 'approved': set(), 'frozen': set()}
     pending = None
     prior_assistant = ''
@@ -554,7 +563,7 @@ def workspace_context(messages):
 
 
 async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_web=False, input_bytes=48000):
-    """Returns None for ordinary requests; deterministic status and scoped revisions otherwise."""
+    """Normale Aufträge zurückgeben (None); Statuswechsel und gezielte Revisionen separat behandeln."""
     started = time.perf_counter()
     if not messages or messages[-1].get('role') != 'user':
         return None
@@ -563,12 +572,12 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
     if command is None:
         if not state['text']:
             return None
-        # Normal questions still use the ordinary path; never commit a new workspace.
+        # Normale Fragen separat beantworten; die Arbeitsfassung nicht dadurch ersetzen.
         return ('ordinary', state, None)
     action, target, detail = command
     adopt_prior(state, command, prior)
     if action == 'revise' and not state['text']:
-        # A normal revision outside a managed workspace is still an ordinary model task.
+        # Revisionen ohne verwaltete Arbeitsfassung bleiben normale Modellaufträge.
         return None
     result = workspace_action(state, command)
     trace = {'version': '0.4.0', 'events': [], 'model_calls': 0, 'tool_calls': 0,
@@ -589,7 +598,7 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
         return ('Keine eindeutig zuordenbare Arbeitsfassung oder Passage. '
                 'Bitte benenne den Abschnitt genau oder übergib die Arbeitsfassung mit eindeutigen ##-Überschriften. '
                 'Keine Änderung ausgeführt.', state, trace)
-    # Ask only for a replacement body, then assemble the document locally.
+    # Nur Ersatztext anfordern und die vollständige Arbeitsfassung lokal zusammensetzen.
     _, start, end = section_spans(state['text'])[target]
     system = ('Revise only the requested section body. Return only the replacement body in ordinary Markdown, '
               'without headings, commentary or code fences. The rest of the working document is read-only context. '
@@ -635,6 +644,7 @@ class Pipe:
     async def pipe(self, body: dict, __tools__: Optional[dict] = None,
                    __metadata__: Optional[dict] = None, __request__: Any = None,
                    __user__: Optional[dict] = None, __task__: Optional[str] = None) -> str:
+        # Testprofil muss durch den Betreiber aktiviert sein.
         if not self.valves.SYNTHETIC_DEV_ENABLED:
             return 'SourceGuard DEV: synthetisches Testprofil nicht freigegeben. Kein Modellaufruf.'
         if __task__:
@@ -660,6 +670,7 @@ class Pipe:
                 messages.insert(0, {'role': 'system', 'content': __metadata__['system_prompt']})
             systems = [m['content'] for m in messages if m['role'] == 'system']
             messages = [{'role': 'system', 'content': '\n\n'.join(systems + [TECHNICAL])}] + [m for m in messages if m['role'] != 'system']
+            # Modellkommunikation bleibt beim nativen OpenWebUI-Aufruf.
             async def complete(dialog, schemas, allow):
                 payload = {'model': target, 'messages': dialog, 'stream': False,
                            'max_tokens': self.valves.MAX_OUTPUT_TOKENS}
@@ -685,6 +696,7 @@ class Pipe:
                                                input_bytes=self.valves.INPUT_BYTES)
                 if workspace is not None:
                     answer = ('**Separate Antwort – Arbeitsfassung unverändert.**\n\n' + answer)
+            # Technischen Abrufnachweis und optionale Diagnose getrennt anhängen.
             answer += provenance_summary(trace)
             if self.valves.SHOW_DIAGNOSTICS:
                 answer += '\n\n---\nTechnische Diagnose (kein fachliches Prüfsiegel)\n```json\n' + pack(trace) + '\n```'

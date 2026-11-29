@@ -1,3 +1,7 @@
+# Name: test_sourceguard_v2_freeze.py
+# Funktion: Regression für Freigabe, Freeze, gezielte Revision und Pipe-Adapter.
+# Version: 0.4.0
+
 import json
 import sys
 import types
@@ -6,6 +10,7 @@ from unittest.mock import patch
 
 from test_sourceguard_v2_core import core, response
 
+# Synthetische Arbeitsfassung mit absichtlichen Leerzeichen und Absatzgrenzen.
 DOC = '## Einleitung\n\nGott begleitet uns.  \nAuch heute.\n\n## Hauptteil\n\nWir gehen weiter.\n\n## Schluss\n\nAmen.\n'
 ADOPT = 'Verwende folgende Arbeitsfassung:\n' + DOC
 
@@ -28,6 +33,7 @@ class FreezeTests(unittest.IsolatedAsyncioTestCase):
                 self.fail('unexpected model call')
             return response(reply, reason=reason)
 
+        # Jeden Testschritt wie einen neuen Chatturn behandeln.
         history.append(user(instruction))
         result = await core.workspace_turn(history, {}, complete)
         self.assertIsNotNone(result)
@@ -63,7 +69,7 @@ class FreezeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(state['approved'], {'einleitung'})
         answer, state, _, _ = await self.turn(h, 'Überarbeite die Einleitung.', 'Gott ist nahe.')
         self.assertEqual(core.work_text(answer), expected.replace('Gott begleitet uns.  \nAuch heute.', 'Gott ist nahe.'))
-        self.assertFalse(state['approved'])  # new version of target is a draft
+        self.assertFalse(state['approved'])  # Neue Fassung des geänderten Abschnitts ist ein Entwurf.
         replay, _ = core.workspace_context(h)
         self.assertEqual(replay, state)
 
@@ -132,6 +138,7 @@ class FreezeTests(unittest.IsolatedAsyncioTestCase):
         replay, _ = core.workspace_context(h)
         self.assertEqual(replay['text'], DOC)
 
+    # Unzulässige Änderungen und bloße Statusbehauptungen beim Replay verwerfen.
     async def test_replay_rejects_unintended_change_and_assistant_status(self):
         h = []
         await self.turn(h, ADOPT)
@@ -168,6 +175,7 @@ class FreezeTests(unittest.IsolatedAsyncioTestCase):
                 return response('Wir gehen.')
             return response('Hoffnung ist Vertrauen.')
 
+        # OpenWebUI-Module nur simulieren; kein echter Plattformaufruf.
         fake = {name: types.ModuleType(name) for name in (
             'open_webui', 'open_webui.models', 'open_webui.models.users',
             'open_webui.utils', 'open_webui.utils.chat')}
