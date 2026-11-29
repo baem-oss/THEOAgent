@@ -1,6 +1,6 @@
 """
 title: THEOAgent SourceGuard v2 – Core DEV
-version: 0.4.0
+version: 0.4.1
 description: AP3c – Native Modellschleife mit Knowledge, Web und Freeze; nur freigegebenes DEV-Testprofil.
 """
 import asyncio
@@ -57,28 +57,67 @@ def redact(value, secrets=()):
     return value
 
 
-def prepare_tools(tools, *, allow_web=False):
+def prepare_tools(tools, *, allow_web=False, rejections=None):
+    """Werkzeugschemata prüfen und optional feste Ablehnungsgründe erfassen."""
     schemas = {}
+
+    def reject(name, reason):
+        if rejections is not None:
+            rejections[name] = reason
+
     for name in NAMES + (WEB_NAMES if allow_web else ()):
+        if name not in tools:
+            reject(name, 'not_injected')
+            continue
         entry = tools.get(name)
-        if not isinstance(entry, dict) or not callable(entry.get('callable')):
+        if not isinstance(entry, dict):
+            reject(name, 'invalid_entry')
+            continue
+        if not callable(entry.get('callable')):
+            reject(name, 'missing_callable')
             continue
         spec = entry.get('spec')
         fn = spec.get('function', spec) if isinstance(spec, dict) else None
-        if not isinstance(fn, dict) or fn.get('name') != name:
+        if not isinstance(fn, dict):
+            reject(name, 'missing_schema')
+            continue
+        if fn.get('name') != name:
+            reject(name, 'schema_name_mismatch')
             continue
         params = fn.get('parameters')
         if not isinstance(params, dict) or params.get('type') != 'object':
+            reject(name, 'invalid_parameters')
             continue
         # Keine entfernten Schema-Referenzen oder vom Modell gelieferten Schemata zulassen.
         if '"$ref"' in pack(params):
+            reject(name, 'schema_ref_not_allowed')
             continue
         try:
             Draft7Validator.check_schema(params)
         except Exception:
+            reject(name, 'invalid_json_schema')
             continue
         schemas[name] = {'type': 'function', 'function': fn}
     return schemas
+
+
+def tool_diagnostics(tools, *, allow_tools=False, allow_web=False):
+    """Nur Werkzeugnamen und Prüfstatus ausgeben, keine Argumente, Inhalte oder Schemata."""
+    supplied = tools if isinstance(tools, dict) else {}
+    # Dieselbe Auswahl und Schemaprüfung wie im Dispatcher verwenden.
+    eligible = {k: v for k, v in supplied.items()
+                if (allow_tools and k in NAMES) or (allow_web and k in WEB_NAMES)}
+    rejected = {}
+    accepted = prepare_tools(eligible, allow_web=allow_web, rejections=rejected)
+    for name in NAMES + WEB_NAMES:
+        if not (allow_tools if name in NAMES else allow_web):
+            rejected[name] = 'disabled_by_valve'
+    # Nur übliche technische Bezeichner protokollieren; unbekannte Namen begrenzen.
+    names = sorted(redact(k) for k in supplied
+                   if isinstance(k, str) and re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}', k))
+    return {'native_enabled': allow_tools, 'web_enabled': allow_web,
+            'injected_count': len(supplied), 'injected_names': names[:100],
+            'accepted_names': list(accepted), 'rejected': rejected}
 
 
 def validate_args(args, schema):
@@ -231,7 +270,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
     dialog = redact(messages, secrets)
     eligible = {k: v for k, v in tools.items() if (allow_tools and k in NAMES) or (allow_web and k in WEB_NAMES)}
     schemas = prepare_tools(eligible, allow_web=allow_web)
-    trace = {'version': '0.4.0', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
+    trace = {'version': '0.4.1', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
     pending = []
     seen = set()
     retried = False
@@ -580,7 +619,7 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
         # Revisionen ohne verwaltete Arbeitsfassung bleiben normale Modellaufträge.
         return None
     result = workspace_action(state, command)
-    trace = {'version': '0.4.0', 'events': [], 'model_calls': 0, 'tool_calls': 0,
+    trace = {'version': '0.4.1', 'events': [], 'model_calls': 0, 'tool_calls': 0,
              'available_tools': [], 'status': 'COMPLETED', 'reason': 'workspace_' + result,
              'duration_ms': round((time.perf_counter()-started)*1000, 1)}
     if result == 'adopted':
@@ -699,6 +738,10 @@ class Pipe:
             # Technischen Abrufnachweis und optionale Diagnose getrennt anhängen.
             answer += provenance_summary(trace)
             if self.valves.SHOW_DIAGNOSTICS:
+                # Eingangsbestand und Auswahl unabhängig vom Modellverhalten anzeigen.
+                trace['tool_inventory'] = tool_diagnostics(
+                    __tools__, allow_tools=self.valves.ENABLE_NATIVE_TOOLS,
+                    allow_web=self.valves.ENABLE_WEB_TOOLS)
                 answer += '\n\n---\nTechnische Diagnose (kein fachliches Prüfsiegel)\n```json\n' + pack(trace) + '\n```'
             return answer
         except Exception:
