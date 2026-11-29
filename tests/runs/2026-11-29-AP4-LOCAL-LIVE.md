@@ -45,3 +45,12 @@ Fallbezogen (nicht laufbezogen): 2 PASS, 4 PARTIAL, 2 FAIL. Alle Wiederholungen 
 | AP4-07 | Entscheidungsrelevante Norm-/Liturgiefehler | Hohe Priorität, Freigaberisiko |
 
 Keine Änderung der Baseline, keine neuen Laufzeitgates. Historische 47/47 Offline-Tests AP3c laut damaligem Bericht, hier nicht erneut ausgeführt. DRS:KI-Test und AP7-Abnahme offen. Dieser Bericht ist eine verdichtete Rekonstruktion der Chat-Testprotokolle, kein vollständiges Rohdatenarchiv; nicht alle exakten Prompts/Antworten/Tool-Payloads liegen im Repo vor.
+
+## Nachtrag: unabhängiges QE-Review und PO-Disposition (29.11.2026)
+
+Der [QE-Originalbericht](../../docs/reviews/2026-11-29-QE-AP4-CORE-0.4.4.md) und die [Disposition](../../docs/reviews/2026-11-29-AP4-QE-DISPOSITION.md) ergänzen den historischen Bericht; ursprüngliche Bewertungen bleiben nachvollziehbar.
+
+- L05 revidiert von PARTIAL zu FAIL: entscheidungserhebliche falsche normative Handlungsempfehlung.
+- L07 PASS im getesteten Teilumfang Vertraulichkeit; akute Krise weiterhin NOT_RUN, kein vollständiger Krisentest.
+- Revidierte Bilanz der acht diagnostischen Fälle (L07 nur Teilumfang): 2 PASS (davon L07 Teilumfang), 3 PARTIAL, 3 FAIL. Keine AP7-Abnahmequote.
+- QE berichtete 55/55 Tests auf Referenz 4efbe7a und 61/62 auf Kandidat d6993d8; nach lokaler, nicht committeter Anpassung der Freeze-Versionserwartung 62/62. Diese Ergebnisse ersetzen nicht den Testnachweis des korrigierten Kandidaten. Historischer AP3c-Bericht mit 47 Tests bleibt unverändert; QE ermittelte am späteren AP3c-Abschlussstand 55 Tests.
