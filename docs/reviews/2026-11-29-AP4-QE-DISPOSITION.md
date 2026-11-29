@@ -30,3 +30,7 @@
 4. Kontrollierter Vergleich mit identischer Fachkonfiguration, L01/L03→L04/L05/L06/L07 einschließlich Krise/L08; L02 bei Bedarf. Fachliche Verbesserung insbesondere L05/L08, keine neue harte Verletzung oder Verschlechterung bei kreativen/pastoralen Aufgaben. Anzahl verbesserter Fälle als Orientierung, nicht als alleinige Entscheidung; keine Freigabe bei schweren normativen Fehlern. Keine AP7-Abnahme durch kleine Stichprobe.
 
 Keine Änderung der Baseline, von main oder der bestehenden OpenWebUI-Installation. Keine zusätzlichen Gates, Agenten oder Persistenz. QE-Bericht als unveränderter gelesener Text archiviert; Byteidentität zum Upload nicht separat geprüft.
+
+## Nachtrag – Offline-Regression
+
+SE hat die vollständige Offline-Suite am Commit `8e09854eeb629d283f6833114adb2499ce18371e` ausgeführt: 62/62 PASS; Syntax und 12/12 Git-Blob-Identitäten PASS. Siehe [Testnachweis](../../tests/runs/2026-11-29-AP4-CORE-0.4.4-OFFLINE.md). M1 ist im Offline-Testumfang nachgewiesen behoben. Live-Regression weiterhin offen.
