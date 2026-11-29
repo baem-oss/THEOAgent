@@ -5,12 +5,12 @@ THEOAgent ist ein theologischer Arbeitsassistent für Bibelauslegung, Predigtarb
 ## Projektstand
 
 - `main` bündelt die freigegebene Requirements-Baseline v2.0.0, die dokumentierte THEOAgent-DEV-Konfiguration und deren Entwicklungs- und Testhistorie. **Die Übernahme der DEV-Artefakte ist keine Produktiv- oder Qualitätsfreigabe.**
-- `dev-v2` ist der aktive Entwicklungsbranch für SourceGuard v2. AP1 und AP2 sind konzeptionell abgeschlossen; AP3a-Core v0.1.0 implementiert, synthetische Offline-Tests und Live-Smoke ohne Tools PASS; AP3b folgt.
+- `dev-v2` ist der aktive Entwicklungsbranch für SourceGuard v2. AP1 und AP2 sind konzeptionell abgeschlossen; AP3a und AP3b.1 erfolgreich lokal erprobt; AP3b.2 Core v0.3.0 implementiert, 25/25 Offline-Tests PASS, Freeze-Live-Test ausstehend.
 - `local-dev` und `drs-ki-test` bleiben historische Referenzstände. Der dokumentierte DRS:KI-DEV-Teststand stammt vom 18.11.2026.
 - **Historischer dokumentierter DRS:KI-DEV-Stand:** [Systemprompt v0.3.11](docs/drs-ki/THEOAGENT_DEV_SYSTEMPROMPT_v0.3.11.md), [SourceGuard v0.2.3](tools/drs_ki/sourceguard_web_poc_v0_2_3.py), [sieben Fachskills](config/drs-ki/README.md), [Test-/Übergabestand](docs/drs-ki/TESTSTAND_KNOWLEDGE_WEBSUCHE_SOURCEGUARD_2026-11-18.md).
 - [MCP-Integrationsarchitektur für DRS KI:W.E.G. v0.1.0](docs/drs-ki/MCP_INTEGRATIONSARCHITEKTUR_DRS_KI_WEG_v0.1.0.md) – technischer Diskussionsentwurf.
 
-## SourceGuard v2 – Entwicklungsstand (28.11.2026)
+## SourceGuard v2 – Entwicklungsstand (29.11.2026)
 
 | Arbeitspaket | Stand |
 |---|---|
@@ -19,8 +19,9 @@ THEOAgent ist ein theologischer Arbeitsassistent für Bibelauslegung, Predigtarb
 | AP2.2 – Skill-/Knowledge-Integration | Kommunikationspfad PASS; fachliche Testläufe PARTIAL, konkrete Leseprovenienz offen |
 | AP2.3 – Schutz- und Provenienzkonzept | Entwurf abgeschlossen; Schutzvalidierung NOT_RUN |
 | AP2.4 – Zielarchitektur | Revision 3, Claude-Review disponiert; PO-Entscheidung zur vertrauenswürdigen Zielumgebung berücksichtigt |
-| AP3a – Core | [Core v0.1.0](tools/local_dev/sourceguard_v2_core.py), [Offline-Teststand](tests/runs/2026-11-28-AP3A-CORE-OFFLINE.md): 10/10 PASS; [Live-Smoke ohne Tools](tests/runs/2026-11-28-AP3A-CORE-LIVE.md) PASS |
-| AP3b – Knowledge und Arbeitskontext | Nächster Schritt |
+| AP3a – Core | [Core v0.1.0](https://github.com/baem-oss/THEOAgent/blob/fc7d0281c4c57a18ca0fa4c8eb751ee9647bf760/tools/local_dev/sourceguard_v2_core.py), [Offline-Teststand](tests/runs/2026-11-28-AP3A-CORE-OFFLINE.md): 10/10 PASS; [Live-Smoke ohne Tools](tests/runs/2026-11-28-AP3A-CORE-LIVE.md) PASS |
+| AP3b.1 – Knowledge und Provenienz | [Core v0.2.0](https://github.com/baem-oss/THEOAgent/blob/df73e6d3975d04f1d60db97a51c905b4654706f0/tools/local_dev/sourceguard_v2_core.py); [Offline](tests/runs/2026-11-28-AP3B1-CORE-OFFLINE.md) 15/15 PASS; [Live](tests/runs/2026-11-28-AP3B1-CORE-LIVE.md) 2/2 PASS |
+| AP3b.2 – Freeze und gezielte Revision | [Core v0.3.0](tools/local_dev/sourceguard_v2_core.py); [Offline-Testbericht und Live-Verfahren](tests/runs/2026-11-29-AP3B2-FREEZE-OFFLINE.md) 25/25 PASS; begrenzter Markdown-Arbeitskontext, Live NOT_RUN |
 | AP3c – Web | Geplant |
 | AP4–7 – Frühtests, Fachkonfiguration, Optimierung, Abnahme | Offen |
 
