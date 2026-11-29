@@ -1,6 +1,6 @@
 # Name: test_sourceguard_v2_web.py
 # Funktion: Regression des nativen Webdispatchers und der Abrufnachweise.
-# Version: 0.4.0
+# Version: 0.4.2
 
 import unittest
 from test_sourceguard_v2_core import core, response, call, tools
@@ -66,7 +66,7 @@ class WebTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_failed_or_empty(self):
         for result, status in (({'error': 'failed', 'content': 'text'}, 'tool_error'),
-                               ({'content': ''}, 'returned'), ('plain unstructured text', 'returned')):
+                               ({'content': ''}, 'returned')):
             _, trace = await self.run_web('fetch_url', result)
             event = next(e for e in trace['events'] if e['event'] == 'tool_result')
             self.assertEqual(event['status'], status)

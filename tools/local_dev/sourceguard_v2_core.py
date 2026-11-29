@@ -1,6 +1,6 @@
 """
 title: THEOAgent SourceGuard v2 – Core DEV
-version: 0.4.1
+version: 0.4.2
 description: AP3c – Native Modellschleife mit Knowledge, Web und Freeze; nur freigegebenes DEV-Testprofil.
 """
 import asyncio
@@ -141,13 +141,13 @@ def validate_args(args, schema):
     return True
 
 
-def read_metadata(name, args, obj):
+def read_metadata(name, args, obj, *, raw="", decoded=True):
     """Angefragte und zurückgegebene Metadaten getrennt erfassen; die Anfrage belegt keine Identität."""
     # Suchtreffer sind keine nachgewiesene Originallektüre.
     if name == 'search_web':
         return {'kind': 'web_search'}
     if name == 'fetch_url':
-        return web_read_metadata(args, obj)
+        return web_read_metadata(args, obj, raw=raw, decoded=decoded)
     if name not in ('view_knowledge_file', 'view_skill'):
         return {}
     info = {'kind': 'document_read' if name == 'view_knowledge_file' else 'skill_read'}
@@ -171,11 +171,20 @@ def read_metadata(name, args, obj):
     return info
 
 
-def web_read_metadata(args, obj):
-    # Rückgabeformat bis zum Live-Nachweis bewusst konservativ auswerten.
-    # Nur ausdrücklich zurückgegebene effektive URLs zählen, nicht die angefragte URL.
-    info = {'kind': 'web_read', 'returned': {}}
+def web_read_metadata(args, obj, *, raw="", decoded=True):
+    # Das tatsächliche Rückgabeformat erfassen, ohne Inhalte zu protokollieren.
+    format_name = ('plain_text' if not decoded else
+                   'json_object' if isinstance(obj, dict) else
+                   'json_array' if isinstance(obj, list) else
+                   'json_string' if isinstance(obj, str) else 'json_scalar')
+    info = {'kind': 'web_read', 'returned': {}, 'response_format': format_name}
     if isinstance(obj, dict):
+        # Nur technische Feldnamen und Typen erfassen; keine Feldwerte.
+        info['response_fields'] = {key: type(value).__name__ for key, value in
+                                   list(obj.items())[:32]
+                                   if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,63}', key)}
+        info['response_field_count'] = len(obj)
+        # Nur ausdrücklich zurückgegebene effektive URLs zählen, nicht die angefragte URL.
         for key in ('final_url', 'effective_url'):
             value = obj.get(key)
             if isinstance(value, str) and len(value) <= 2000:
@@ -193,16 +202,44 @@ def web_read_metadata(args, obj):
             if isinstance(obj.get(key), str) and obj[key].strip():
                 info['text_chars'] = len(obj[key])
                 break
+    # Ohne belegten Rückgabevertrag kann Freitext auch eine Fehlermeldung sein.
+    if not info.get('text_chars'):
+        text = raw if not decoded else obj if isinstance(obj, str) else ''
+        if text.strip():
+            info['unverified_text_chars'] = len(text)
+        if (text.strip() or (isinstance(obj, list) and obj)
+                or (isinstance(obj, dict) and obj and not {'content', 'text'} & obj.keys())):
+            info['unverified_result'] = True
+            # Angefragte URL nur als solche kennzeichnen; keine Query oder Zugangsdaten ausgeben.
+            requested = args.get('url')
+            if isinstance(requested, str) and len(requested) <= 2000:
+                try:
+                    parsed = urlsplit(requested)
+                    if (parsed.scheme in ('http', 'https') and parsed.hostname
+                            and not parsed.username and not parsed.password
+                            and not parsed.query and not parsed.fragment
+                            and not any(ord(c) < 33 for c in requested)):
+                        info['requested_url'] = requested
+                except ValueError:
+                    pass
     return info
 
 
 def web_provenance(trace):
     lines = []
+    unverified = []
     for event in trace['events']:
         info = event.get('read', {})
-        # Nur Textabrufe mit erfolgreicher Rückgabe und nachfolgender Modellantwort anzeigen.
+        # Nur zurückgegebene und an das Modell übermittelte Ergebnisse anzeigen.
         if (info.get('kind') != 'web_read' or event.get('status') != 'returned'
-                or not event.get('response_received') or not info.get('text_chars')):
+                or not event.get('response_received')):
+            continue
+        if not info.get('text_chars'):
+            if info.get('unverified_result'):
+                location = info.get('requested_url', '')
+                location = location.replace('<', '%3C').replace('>', '%3E').replace('`', '%60')
+                label = 'Angefragte URL: ' + location if location else 'Angefragte URL nicht ausgewiesen'
+                unverified.append('- ' + label + ' – Rückgabeformat/Abrufstatus nicht verifiziert.')
             continue
         returned = info.get('returned', {})
         location = returned.get('effective_url')
@@ -211,10 +248,12 @@ def web_provenance(trace):
         else:
             location = location.replace('<', '%3C').replace('>', '%3E').replace('`', '%60')
         lines.append('- ' + location)
-    if not lines:
-        return ''
-    return ('\n\n---\n**Webtextabrufe dieser Antwort** (technischer Nachweis, '
-            'keine fachliche Belegprüfung)\n' + '\n'.join(dict.fromkeys(lines)))
+    summary = ('\n\n---\n**Webtextabrufe dieser Antwort** (technischer Nachweis, '
+               'keine fachliche Belegprüfung)\n' + '\n'.join(dict.fromkeys(lines))) if lines else ''
+    if unverified:
+        summary += ('\n\n---\n**Nicht verifizierte Webwerkzeug-Rückgaben** '
+                    '(kein Nachweis erfolgreicher Originallektüre)\n' + '\n'.join(dict.fromkeys(unverified)))
+    return summary
 
 
 def provenance_summary(trace):
@@ -262,15 +301,39 @@ def transient(exc):
     return isinstance(exc, (TimeoutError, ConnectionError)) or status == 429 or (isinstance(status, int) and 500 <= status < 600)
 
 
+def strip_historical_diagnostics(messages):
+    """Nur abschließende technische JSON-Diagnosen früherer Assistentenantworten entfernen."""
+    marker = '\n\n---\nTechnische Diagnose (kein fachliches Prüfsiegel)\n```json\n'
+    cleaned = []
+    for message in messages:
+        content = message.get('content')
+        if message.get('role') == 'assistant' and isinstance(content, str):
+            prefix, separator, suffix = content.rpartition(marker)
+            if separator and suffix.endswith('\n```'):
+                try:
+                    trace = json.loads(suffix[:-4])
+                except ValueError:
+                    trace = None
+                # Fachtext, Abrufhinweise und Nutzertexte unverändert lassen.
+                if (isinstance(trace, dict) and isinstance(trace.get('version'), str)
+                        and isinstance(trace.get('events'), list)
+                        and isinstance(trace.get('available_tools'), list)
+                        and type(trace.get('model_calls')) is int and type(trace.get('tool_calls')) is int
+                        and isinstance(trace.get('status'), str) and isinstance(trace.get('reason'), str)):
+                    message = dict(message, content=prefix)
+        cleaned.append(message)
+    return cleaned
+
+
 async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=10,
                    max_calls=20, input_bytes=48000, max_result_chars=60000, allow_web=False,
                    secrets=(), retry_delay=0.2):
     """Native Modellantwort über den Callback complete beziehen; kein direkter externer Zugriff im Core."""
     started = time.perf_counter()
-    dialog = redact(messages, secrets)
+    dialog = redact(strip_historical_diagnostics(messages), secrets)
     eligible = {k: v for k, v in tools.items() if (allow_tools and k in NAMES) or (allow_web and k in WEB_NAMES)}
     schemas = prepare_tools(eligible, allow_web=allow_web)
-    trace = {'version': '0.4.1', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
+    trace = {'version': '0.4.2', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
     pending = []
     seen = set()
     retried = False
@@ -393,10 +456,12 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                 event['returned_chars'] = len(raw)
                 try:
                     obj = json.loads(raw)
+                    decoded = True
                 except ValueError:
                     obj = None
+                    decoded = False
                 event['status'] = 'tool_error' if isinstance(obj, dict) and (obj.get('error') or obj.get('isError')) else 'returned'
-                info = read_metadata(name, args, obj)
+                info = read_metadata(name, args, obj, raw=raw, decoded=decoded)
                 if info:
                     event['read'] = redact(info, secrets)
                 # Überlange Rückgaben explizit ablehnen statt still zu kürzen.
@@ -567,6 +632,7 @@ def adopt_prior(state, command, prior):
         text = prior
         for marker in ('\n\n---\n**Dokumentabrufe dieser Antwort**',
                        '\n\n---\n**Webtextabrufe dieser Antwort**',
+                       '\n\n---\n**Nicht verifizierte Webwerkzeug-Rückgaben**',
                        '\n\n---\nTechnische Diagnose (kein fachliches Prüfsiegel)'):
             text = text.split(marker, 1)[0]
     spans = section_spans(text)
@@ -619,7 +685,7 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
         # Revisionen ohne verwaltete Arbeitsfassung bleiben normale Modellaufträge.
         return None
     result = workspace_action(state, command)
-    trace = {'version': '0.4.1', 'events': [], 'model_calls': 0, 'tool_calls': 0,
+    trace = {'version': '0.4.2', 'events': [], 'model_calls': 0, 'tool_calls': 0,
              'available_tools': [], 'status': 'COMPLETED', 'reason': 'workspace_' + result,
              'duration_ms': round((time.perf_counter()-started)*1000, 1)}
     if result == 'adopted':
