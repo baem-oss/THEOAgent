@@ -1,6 +1,6 @@
 """
 title: THEOAgent SourceGuard v2 – Core DEV
-version: 0.4.2
+version: 0.4.3
 description: AP3c – Native Modellschleife mit Knowledge, Web und Freeze; nur freigegebenes DEV-Testprofil.
 """
 import asyncio
@@ -202,26 +202,31 @@ def web_read_metadata(args, obj, *, raw="", decoded=True):
             if isinstance(obj.get(key), str) and obj[key].strip():
                 info['text_chars'] = len(obj[key])
                 break
-    # Ohne belegten Rückgabevertrag kann Freitext auch eine Fehlermeldung sein.
+    # OpenWebUI v0.11.4: nichtleerer Freitext ist das reguläre Textformat.
+    # Dies belegt die Textlieferung, nicht HTTP-Status, Ziel-URL oder fachliche Lektüre.
+    if not decoded and raw.strip():
+        info['text_chars'] = len(raw)
+        info['truncated'] = raw.endswith('[Content truncated...]')
     if not info.get('text_chars'):
-        text = raw if not decoded else obj if isinstance(obj, str) else ''
+        text = obj if isinstance(obj, str) else ''
         if text.strip():
             info['unverified_text_chars'] = len(text)
         if (text.strip() or (isinstance(obj, list) and obj)
                 or (isinstance(obj, dict) and obj and not {'content', 'text'} & obj.keys())):
             info['unverified_result'] = True
-            # Angefragte URL nur als solche kennzeichnen; keine Query oder Zugangsdaten ausgeben.
-            requested = args.get('url')
-            if isinstance(requested, str) and len(requested) <= 2000:
-                try:
-                    parsed = urlsplit(requested)
-                    if (parsed.scheme in ('http', 'https') and parsed.hostname
-                            and not parsed.username and not parsed.password
-                            and not parsed.query and not parsed.fragment
-                            and not any(ord(c) < 33 for c in requested)):
-                        info['requested_url'] = requested
-                except ValueError:
-                    pass
+    if info.get('unverified_result') or (info.get('text_chars') and not decoded):
+        # Angefragte URL niemals mit der effektiven URL gleichsetzen.
+        requested = args.get('url')
+        if isinstance(requested, str) and len(requested) <= 2000:
+            try:
+                parsed = urlsplit(requested)
+                if (parsed.scheme in ('http', 'https') and parsed.hostname
+                        and not parsed.username and not parsed.password
+                        and not parsed.query and not parsed.fragment
+                        and not any(ord(c) < 33 for c in requested)):
+                    info['requested_url'] = requested
+            except ValueError:
+                pass
     return info
 
 
@@ -247,6 +252,13 @@ def web_provenance(trace):
             location = 'Effektive URL nicht nachgewiesen'
         else:
             location = location.replace('<', '%3C').replace('>', '%3E').replace('`', '%60')
+        if info.get('response_format') == 'plain_text':
+            requested = info.get('requested_url', '')
+            requested = requested.replace('<', '%3C').replace('>', '%3E').replace('`', '%60')
+            location = ('Angefragte URL: ' + requested + ' – ' if requested else '') + location
+            location += ' – %s Zeichen Text geliefert' % info['text_chars']
+            if info.get('truncated'):
+                location += ' (gekürzt)'
         lines.append('- ' + location)
     summary = ('\n\n---\n**Webtextabrufe dieser Antwort** (technischer Nachweis, '
                'keine fachliche Belegprüfung)\n' + '\n'.join(dict.fromkeys(lines))) if lines else ''
@@ -333,7 +345,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
     dialog = redact(strip_historical_diagnostics(messages), secrets)
     eligible = {k: v for k, v in tools.items() if (allow_tools and k in NAMES) or (allow_web and k in WEB_NAMES)}
     schemas = prepare_tools(eligible, allow_web=allow_web)
-    trace = {'version': '0.4.2', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
+    trace = {'version': '0.4.3', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
     pending = []
     seen = set()
     retried = False
@@ -685,7 +697,7 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
         # Revisionen ohne verwaltete Arbeitsfassung bleiben normale Modellaufträge.
         return None
     result = workspace_action(state, command)
-    trace = {'version': '0.4.2', 'events': [], 'model_calls': 0, 'tool_calls': 0,
+    trace = {'version': '0.4.3', 'events': [], 'model_calls': 0, 'tool_calls': 0,
              'available_tools': [], 'status': 'COMPLETED', 'reason': 'workspace_' + result,
              'duration_ms': round((time.perf_counter()-started)*1000, 1)}
     if result == 'adopted':

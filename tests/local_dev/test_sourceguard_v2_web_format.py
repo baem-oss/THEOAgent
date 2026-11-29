@@ -1,6 +1,6 @@
 # Name: test_sourceguard_v2_web_format.py
 # Funktion: Rückgabeformat, unbestätigte Webabrufe und historische Diagnosebereinigung prüfen.
-# Version: 0.4.2
+# Version: 0.4.3
 
 import json
 import unittest
@@ -19,19 +19,28 @@ class WebFormatTests(unittest.IsolatedAsyncioTestCase):
         event = next(e for e in trace['events'] if e['event'] == 'tool_result')
         return event, core.provenance_summary(trace)
 
-    # Unstrukturierte Rückgaben nicht als nachgewiesenen Originaltext ausgeben.
-    async def test_plain_text_and_error_are_unverified(self):
-        for text in ('CANARY_TEXT', 'Error: CANARY_FAILURE'):
-            event, summary = await self.fetch(text)
-            self.assertEqual(event['read']['response_format'], 'plain_text')
-            self.assertEqual(event['read']['unverified_text_chars'], len(text))
-            self.assertNotIn('text_chars', event['read'])
-            self.assertNotIn('effective_url', event['read']['returned'])
-            self.assertTrue(event['response_received'])
-            self.assertIn('Angefragte URL: https://example.org/requested', summary)
-            self.assertIn('kein Nachweis erfolgreicher Originallektüre', summary)
-            self.assertNotIn('**Webtextabrufe dieser Antwort**', summary)
-            self.assertNotIn('CANARY', core.pack(event) + summary)
+    # Native Textlieferung nach dem belegten OpenWebUI-Vertrag ausweisen.
+    async def test_plain_text(self):
+        event, summary = await self.fetch('CANARY_TEXT')
+        self.assertEqual(event['read']['response_format'], 'plain_text')
+        self.assertEqual(event['read']['text_chars'], len('CANARY_TEXT'))
+        self.assertNotIn('effective_url', event['read']['returned'])
+        self.assertTrue(event['response_received'])
+        self.assertIn('Angefragte URL: https://example.org/requested', summary)
+        self.assertIn('Effektive URL nicht nachgewiesen', summary)
+        self.assertIn('**Webtextabrufe dieser Antwort**', summary)
+        self.assertNotIn('CANARY', core.pack(event) + summary)
+
+    async def test_native_error(self):
+        event, summary = await self.fetch(json.dumps({'error': 'CANARY_FAILURE'}))
+        self.assertEqual(event['status'], 'tool_error')
+        self.assertEqual(summary, '')
+        self.assertNotIn('CANARY', core.pack(event))
+
+    async def test_truncated(self):
+        event, summary = await self.fetch('Text\n\n[Content truncated...]')
+        self.assertTrue(event['read']['truncated'])
+        self.assertIn('(gekürzt)', summary)
 
     async def test_json_formats(self):
         for result, expected in ((json.dumps('CANARY_TEXT'), 'json_string'),
