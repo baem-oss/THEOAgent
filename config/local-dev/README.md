@@ -41,3 +41,7 @@ PO bestätigt Installation von [v0.5.1](SYSTEMPROMPT_v0.5.1.md) und [Core v0.4.6
 ## Nachtrag 30.11.2026 – vollständige Offline-Regression v0.4.6
 
 [Offline-Regression 82/82 PASS](../../tests/runs/2026-11-30-AP5c-CORE-0.4.6-OFFLINE-REGRESSION.md), 14/14 Syntaxprüfung und 15/15 Dateiidentität am Commit c87428a. Keine Core-/Prompt-/Teständerung; die frühere offene Offline-Regression ist erledigt. L07/L07b und Bestätigung der Normal-Valve nach Budget-Smoke bleiben offen. Keine fachliche Abnahme oder Produktfreigabe.
+
+## PO-Freeze 30.11.2026
+
+[Core v0.4.6 technisch eingefroren](../../docs/architecture/PO_CORE_FREEZE_0.4.6_2026-11-30.md); keine weitere pauschale Core-Optimierung. v0.5.1 bleibt bestehen. Änderungen am Core nur nach konkret nachgewiesenem Bedarf und erneuter PO-Entscheidung. L07/L07b folgen im unveränderten Profil. Keine Produktfreigabe.
