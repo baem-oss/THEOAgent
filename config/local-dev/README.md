@@ -33,3 +33,7 @@ Statische Prüfung in der Repository-Operation: sieben Skills vorhanden, sechs u
 ## Nachtrag 30.11.2026 – AP5c, Iteration 2 (O2)
 
 [Systemprompt v0.5.1](SYSTEMPROMPT_v0.5.1.md) als zweiter und letzter kontrollierter Promptkandidat nach PO-Freigabe O2/O4. Nur Prompt wechseln, Core v0.4.5 beibehalten. [Testplan](../../tests/runs/2026-11-30-AP5c-FACHKONFIGURATION-v0.5.1.md). Live-Nachweis offen; keine Freigabe des Ergebnisses. Rückfall v0.5.0.
+
+## Nachtrag 30.11.2026 – aktueller lokaler Entwicklungsstand
+
+PO bestätigt Installation von [v0.5.1](SYSTEMPROMPT_v0.5.1.md) und [Core v0.4.6](../../tools/local_dev/sourceguard_v2_core.py). [O2-Live-Ergebnis](../../tests/runs/2026-11-30-AP5c-LIVE-ITERATION-2.md): 3 PASS / 1 PARTIAL / 2 FAIL (sechs Vergleichsfälle). [O4-Live-Regression](../../tests/runs/2026-11-30-AP5c-O4-LIVE-REGRESSION.md): 9/9 technische Schritte PASS, einschließlich Quellenstatus, historischer Provenienz, Freeze und Budget-Abbruch. Normale Valves wie oben, INPUT_BYTES=500000 nach Budget-Smoke wiederherstellen; noch keine Trace-Bestätigung des Resets. Keine weitere Promptiteration; sieben Skills unverändert. Rückfall für Core: [v0.4.5](https://github.com/baem-oss/THEOAgent/blob/92b114fa8fcee61514cad47c0652aa7a888e5ac5/tools/local_dev/sourceguard_v2_core.py). Vollständige Offline-Regression und L07/L07b offen. Fachliche Abnahme, DRS:KI-Integration, Rechte und Produktivfreigabe weiterhin offen. Die früheren Nachträge sind historische Teststände.
