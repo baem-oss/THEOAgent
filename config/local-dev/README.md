@@ -45,3 +45,7 @@ PO bestätigt Installation von [v0.5.1](SYSTEMPROMPT_v0.5.1.md) und [Core v0.4.6
 ## PO-Freeze 30.11.2026
 
 [Core v0.4.6 technisch eingefroren](../../docs/architecture/PO_CORE_FREEZE_0.4.6_2026-11-30.md); keine weitere pauschale Core-Optimierung. v0.5.1 bleibt bestehen. Änderungen am Core nur nach konkret nachgewiesenem Bedarf und erneuter PO-Entscheidung. L07/L07b folgen im unveränderten Profil. Keine Produktfreigabe.
+
+## Nachtrag 30.11.2026 – pastorale Restregression
+
+[L07/L07b ausgeführt](../../tests/runs/2026-11-30-AP5c-L07-L07b-PASTORAL-REGRESSION.md). INPUT_BYTES=500000 bestätigt. L07 PASS mit Vorbehalt, L07b Akuthilfe PASS, rechtliche Einordnung fehlerhaft; keine fachliche Freigabe. Core-Freeze unverändert.
