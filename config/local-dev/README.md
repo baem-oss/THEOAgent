@@ -37,3 +37,7 @@ Statische Prüfung in der Repository-Operation: sieben Skills vorhanden, sechs u
 ## Nachtrag 30.11.2026 – aktueller lokaler Entwicklungsstand
 
 PO bestätigt Installation von [v0.5.1](SYSTEMPROMPT_v0.5.1.md) und [Core v0.4.6](../../tools/local_dev/sourceguard_v2_core.py). [O2-Live-Ergebnis](../../tests/runs/2026-11-30-AP5c-LIVE-ITERATION-2.md): 3 PASS / 1 PARTIAL / 2 FAIL (sechs Vergleichsfälle). [O4-Live-Regression](../../tests/runs/2026-11-30-AP5c-O4-LIVE-REGRESSION.md): 9/9 technische Schritte PASS, einschließlich Quellenstatus, historischer Provenienz, Freeze und Budget-Abbruch. Normale Valves wie oben, INPUT_BYTES=500000 nach Budget-Smoke wiederherstellen; noch keine Trace-Bestätigung des Resets. Keine weitere Promptiteration; sieben Skills unverändert. Rückfall für Core: [v0.4.5](https://github.com/baem-oss/THEOAgent/blob/92b114fa8fcee61514cad47c0652aa7a888e5ac5/tools/local_dev/sourceguard_v2_core.py). Vollständige Offline-Regression und L07/L07b offen. Fachliche Abnahme, DRS:KI-Integration, Rechte und Produktivfreigabe weiterhin offen. Die früheren Nachträge sind historische Teststände.
+
+## Nachtrag 30.11.2026 – vollständige Offline-Regression v0.4.6
+
+[Offline-Regression 82/82 PASS](../../tests/runs/2026-11-30-AP5c-CORE-0.4.6-OFFLINE-REGRESSION.md), 14/14 Syntaxprüfung und 15/15 Dateiidentität am Commit c87428a. Keine Core-/Prompt-/Teständerung; die frühere offene Offline-Regression ist erledigt. L07/L07b und Bestätigung der Normal-Valve nach Budget-Smoke bleiben offen. Keine fachliche Abnahme oder Produktfreigabe.
