@@ -53,3 +53,7 @@ PO bestätigt Installation von [v0.5.1](SYSTEMPROMPT_v0.5.1.md) und [Core v0.4.6
 ## Nachtrag 30.11.2026 – allgemeiner Quellenkatalog
 
 [Quellenkatalog v0.2.0](knowledge/Quellenkatalog_Katholische_Theologie_v0.2.0.md) nach PO-GO: allgemeine fachliche Dokumentensammlungen statt testfallspezifischer Links; 30 primäre Einträge (24 direkt geöffnet, 6 nur Suchtreffer, Einschränkungen ausgewiesen). v0.1.0 bleibt historisch erhalten. Nur v0.2.0 in der lokalen Fachbibliothek verwenden, bisherige Volltexte beibehalten. Keine Code-/Prompt-/Skill-/Baseline-Änderung. Abruf- und fachlicher Live-Nachweis noch offen.
+
+## Nachtrag 30.11.2026 – AP6-Abschluss / AP7-Vorbereitung
+
+[AP6-Abschluss](../../tests/runs/2026-11-30-AP6-ABSCHLUSS.md): Katalog [v0.2.1](knowledge/Quellenkatalog_Katholische_Theologie_v0.2.1.md) und [erweiterter Liturgie-Skill](skills/liturgische-texte/SKILL.md) als DEV-Kandidaten. Nur aktuelle Katalogfassung installieren, historische Fassungen erhalten. R5-Trace mit 5430 Skill-Textzeichen ist näher an der alten Fassung als an der Erweiterung; effektive Installation vor AP7 prüfen. Keine weitere Optimierung nach PO-Entscheidung. Core und Prompt unverändert. [AP7-Korpusentwurf](../../docs/testing/AP7_FACHLICHER_TESTKORPUS_v0.1.md), [D01-Anlage](../../tests/fixtures/AP7_D01_FACHTEXT_DRAFT.md). Keine fachliche Freigabe. Ältere Nachträge sind historische Stände.
