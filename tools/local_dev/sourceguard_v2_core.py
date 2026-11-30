@@ -1,6 +1,6 @@
 """
 title: THEOAgent SourceGuard v2 – Core DEV
-version: 0.4.5
+version: 0.4.6
 description: Native Modellschleife mit Knowledge, Web, Freeze, Rechercheprovenienz und begrenzter Ressourcensteuerung; nur freigegebenes DEV-Testprofil.
 """
 import asyncio
@@ -339,6 +339,35 @@ def provenance_summary(trace):
             'keine fachliche Belegprüfung)\n' + '\n'.join('- ' + line for line in lines)) + web_provenance(trace) + searches
 
 
+SOURCE_STATUS_MARKER = '\n\n---\n**Quellenstatus (dieser Antwortschritt):** '
+
+
+def source_status(trace):
+    """Neutraler technischer Status, keine Aussage über fachliche Lektüre oder Richtigkeit."""
+    if not trace.get('model_calls'):
+        return ''
+    events = [e for e in trace['events'] if e.get('event') == 'tool_result'
+              and e.get('executed') is True]
+    delivered = [e for e in events if e.get('status') == 'returned'
+                 and e.get('submitted') is True and e.get('response_received') is True]
+    for event in delivered:
+        info = event.get('read') or {}
+        chars = info.get('text_chars')
+        if ((event.get('name'), info.get('kind')) in
+                (('view_knowledge_file', 'document_read'), ('fetch_url', 'web_read'))
+                and type(chars) is int and chars > 0):
+            return (SOURCE_STATUS_MARKER + 'Text aus Dokument-/Webabruf an das Modell übermittelt. '
+                    'Keine fachliche Belegprüfung.')
+    search_names = ('list_knowledge', 'grep_knowledge_files', 'query_knowledge_files', 'search_web')
+    if any(e.get('name') in search_names for e in delivered):
+        status = 'Such-/Bestandsergebnisse übermittelt; kein separater Quelltextabruf nachgewiesen.'
+    elif any(e.get('name') in search_names + ('view_knowledge_file', 'fetch_url') for e in events):
+        status = 'Recherche/Abruf versucht; kein Quelltextabruf mit übermitteltem Text nachgewiesen.'
+    else:
+        status = 'Kein Quelltextabruf nachgewiesen.'
+    return SOURCE_STATUS_MARKER + status + ' Bereits vorliegende Texte sind hiervon nicht erfasst.'
+
+
 def transient(exc):
     status = getattr(exc, 'status_code', None)
     return isinstance(exc, (TimeoutError, ConnectionError)) or status == 429 or (isinstance(status, int) and 500 <= status < 600)
@@ -379,7 +408,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
     dialog = redact(strip_historical_diagnostics(messages), secrets)
     eligible = {k: v for k, v in tools.items() if (allow_tools and k in NAMES) or (allow_web and k in WEB_NAMES)}
     schemas = prepare_tools(eligible, allow_web=allow_web)
-    trace = {'version': '0.4.5', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
+    trace = {'version': '0.4.6', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
     pending = []
     seen = set()
     settled = set()
@@ -734,6 +763,7 @@ def adopt_prior(state, command, prior):
                        '\n\n---\n**Webtextabrufe dieser Antwort**',
                        '\n\n---\n**Nicht verifizierte Webwerkzeug-Rückgaben**',
                        SEARCH_SUMMARY_MARKER,
+                       SOURCE_STATUS_MARKER,
                        '\n\n---\nTechnische Diagnose (kein fachliches Prüfsiegel)'):
             text = text.split(marker, 1)[0]
     spans = section_spans(text)
@@ -787,7 +817,7 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
         # Revisionen ohne verwaltete Arbeitsfassung bleiben normale Modellaufträge.
         return None
     result = workspace_action(state, command)
-    trace = {'version': '0.4.5', 'events': [], 'model_calls': 0, 'tool_calls': 0,
+    trace = {'version': '0.4.6', 'events': [], 'model_calls': 0, 'tool_calls': 0,
              'available_tools': [], 'status': 'COMPLETED', 'reason': 'workspace_' + result,
              'duration_ms': round((time.perf_counter()-started)*1000, 1)}
     if result == 'adopted':
@@ -912,7 +942,7 @@ class Pipe:
                 if workspace is not None:
                     answer = ('**Separate Antwort – Arbeitsfassung unverändert.**\n\n' + answer)
             # Technischen Abrufnachweis und optionale Diagnose getrennt anhängen.
-            answer += provenance_summary(trace)
+            answer += provenance_summary(trace) + source_status(trace)
             if self.valves.SHOW_DIAGNOSTICS:
                 # Eingangsbestand und Auswahl unabhängig vom Modellverhalten anzeigen.
                 trace['configuration'] = {'input_bytes': self.valves.INPUT_BYTES,

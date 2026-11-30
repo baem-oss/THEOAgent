@@ -73,7 +73,7 @@ class DiagnosticTests(unittest.IsolatedAsyncioTestCase):
                                      __request__=object(), __user__={'id': 'test'},
                                      __tools__=web('fetch_url', {}))
         trace = json.loads(answer.split('```json\n')[-1].split('\n```')[0])
-        self.assertEqual(trace['version'], '0.4.5')
+        self.assertEqual(trace['version'], '0.4.6')
         self.assertEqual(trace['available_tools'], ['fetch_url'])
         self.assertEqual(trace['tool_inventory']['accepted_names'], ['fetch_url'])
         self.assertEqual(trace['tool_calls'], 0)
