@@ -55,3 +55,7 @@ Der unabhängige QE-Bericht ist als historischer Prüfbeleg **unverändert archi
 ## Freigabe der Requirements-Baseline v2.0.0 (28.11.2026)
 
 Historischer Prüfstand: [`71a4c811`](https://github.com/baem-oss/THEOAgent/commit/71a4c811b1f682e2ec3b3200836411de8adb016e). QE-Sichtprüfung: freigabefähig, keine freigaberelevanten Mängel. PO-Freigabe erteilt am 28.11.2026; siehe [Freigabevermerk](../requirements/PO_APPROVAL_V2.0.0.md) und [Revision-3-Disposition](../requirements/v2.0.0-draft/QE-DISPOSITION-REV3.md). v1.2.0 ist damit historischer Stand. Keine Implementierungs- oder Produktabnahme; Originalberichte aus dem Chat noch nicht separat archiviert.
+
+## AP5c, Iteration 1 (30.11.2026)
+
+[QE-Bericht](2026-11-30-review-ap5c-iteration-1-b56b7fa.md) (geprüfter Konfigurationscommit b56b7fa; 1 Blocker / 4 Major / 4 Minor; Originalquellenprüfung NOT_RUN), [SE-Disposition](2026-11-30-AP5c-QE-DISPOSITION.md). PO freigibt O2 und O4 getrennt, keine Produktfreigabe. Historischer Bericht unverändert.
