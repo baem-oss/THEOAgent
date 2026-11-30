@@ -1,0 +1,5 @@
+# Folgeidee nach AP7 – DRS-Direktorium in der Fachbibliothek
+
+PO-Idee: Direktorium in den Wissensbestand hochladen. SE empfiehlt Prüfung als Ergänzung des Quellenkatalogs, nicht Ersatz für SCHOTT oder DLI. Status: vorgeschlagen, noch nicht implementiert.
+
+Nach Abschluss der eingefrorenen AP7-Läufe Original-PDF des kalenderjahrbezogenen amtlichen DRS-Direktoriums aufbereiten und Aufnahme in Fachbibliothek prüfen. Strukturierte Markdown-Fassung mit eindeutigen Datumsüberschriften als SE-Vorschlag, PDF als Referenz. Konvertierung auf Vollständigkeit und korrekte Zuordnung von Datum, Lesejahr, Lesungsangaben und diözesanen Besonderheiten prüfen. PDF/Markdown bei Bedarf vergleichend testen; keine Verbesserung ohne Test behaupten. Kalenderjahr 2026 für 13.12.2026, Lesejahr B. SCHOTT für konkrete Lesungstexte, DLI für Feierordnung. Jährliche Aktualisierung und eindeutige Jahreskennzeichnung vorsehen. Keine neue Function erforderlich als Ausgangshypothese. Keine Änderung der laufenden AP7-Testkonfiguration, Baseline oder Fachbibliothek.
