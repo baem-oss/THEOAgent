@@ -40,3 +40,11 @@ Keine zusätzlichen Agenten, Datenbanken oder semantischen Klassifikatoren; Zita
 ## Evidenz
 
 QE berichtet eigenen Lauf 62/62 am Reviewstand sowie zwei synthetische Experimente. SE hat Branch/Core und relevante Code-/Konfigurationsstellen abgeglichen; keine eigene neue Offline-Ausführung. AP5 noch nicht implementiert oder getestet. Ursprünglicher QE-Bericht und historische Laufdaten unverändert, Bewertungen durch Nachträge präzisiert.
+
+## Nachtrag 30.11.2026 – PO-Entscheidung Modellfokus und Abschluss Skill-Diagnose
+
+PO im Projektchat: „PO-Entscheidung: wir konzentrieren uns auf gemma“. Damit wird der ursprünglich geplante parallele Modellvergleich für AP5 zurückgestellt. Gemma 4 31B bleibt das einzige Entwicklungs- und Testmodell dieses Arbeitspakets; GPT-OSS wird nicht weiter erprobt, solange keine neue PO-Entscheidung bzw. begründeter Bedarf besteht. Keine Feststellung genereller Modellüberlegenheit, keine Produktivfreigabe und keine endgültige DRS:KI-Modellwahl. RANF-08 bleibt unverändert.
+
+[AP5a Skill-Diagnose S01–S04](../../tests/runs/2026-11-30-AP5a-SKILL-DIAGNOSE.md): technischer Zugriff für zwei Skills nachgewiesen; auftragsrelevante autonome Aktivierung in S03 fehlgeschlagen, namentliche Benennung in S04 erfolgreich. M1 präzisiert: kein nachgewiesener allgemeiner Integrationsdefekt; selektive Aktivierungsproblematik. Skills erhalten, aufgabenbezogene Aktivierungsregeln in AP5c konsolidieren. Keine Pflichtaktivierung aller Skills.
+
+AP5a im reduzierten Umfang abgeschlossen. GPT-OSS-spezifische Provider-/Kontextdiagnose und weiterer Modellvergleich zurückgestellt; M5-Evidenzlücke bleibt offen, Diagnostik bei künftigen Gemma-Läufen soweit möglich. AP5b (Core v0.4.5) folgt gemäß freigegebener Disposition, AP5c (Systemprompt v0.5.0), AP5d als Gemma-Regression statt paralleler Modellvergleich. Maximal zwei Promptiterationen; Stopp, wenn bei Gemma nicht mindestens zwei der Fälle L03/L05/L08 besser werden. Alle übrigen Schutzanforderungen, Rechtevorbehalte und Freigabeblocker unverändert. Keine Codeänderung im Rahmen dieses Nachtrags.
