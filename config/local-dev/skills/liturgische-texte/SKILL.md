@@ -125,13 +125,13 @@ Ermittle vor der Ausarbeitung:
 * Einschlägige liturgische Feierordnung und diözesane Besonderheiten.
 * Rolle und Befugnisse der Gottesdienstleitung.
 
-Nutze hierfür die einschlägigen liturgischen Bücher, Direktorien und diözesanen Dokumente. Der Quellenkatalog der Fachbibliothek dient als Recherchewegweiser.
+Nutze die einschlägigen liturgischen Bücher, Direktorien und diözesanen Dokumente. Suche im aktuellen Quellenkatalog gezielt nach dem benötigten Quellentyp, wenn die konkrete Originalquelle nicht bereits vorliegt.
 
-Das SCHOTT-Messbuch kann zur Ermittlung der Tageslesungen dienen, ersetzt aber nicht das Ablaufmodell einer eigenständigen Wort-Gottes-Feier.
+Für datierte Feiern in der DRS: passenden Direktoriumsband nach Kalenderjahr des Datums auswählen (nicht nach Beginn/Ende des Lesejahrs). Vorhandenes Original-PDF gezielt nach Datum im richtigen Monat durchsuchen und den vollständigen Tageseintrag einschließlich Antwortgesang und ggf. zweiter Lesung lesen; Vorbemerkungen allein genügen nicht. Das Lesejahr dem Eintrag bzw. Jahreswechsel entnehmen. Konkrete SCHOTT-Tagesseite über das Kalendarium für die Lesungstexte nutzen, sofern abrufbar.
 
-Für Feiern in der Diözese Rottenburg-Stuttgart sind das diözesane Direktorium, die einschlägigen liturgischen Bestimmungen und die Arbeitshilfen des Fachbereichs Liturgie zu berücksichtigen.
+Für die eigenständige Wort-Gottes-Feier die Feierordnung gesondert ermitteln: einschlägiges Werkbuch, DRS-Bestimmungen und geeignete DLI-/DRS-Ablaufhilfe. SCHOTT ist kein Ablaufmodell der WGF. Norm, zugelassene Variante, Gestaltungshilfe und örtliche Praxis unterscheiden.
 
-Unterscheide verbindliche liturgische Bestimmungen, zugelassene Feiermodelle, Gestaltungshilfen und örtliche Praxis.
+Bei vollständigen datierten Feiern zuerst die ermittelten liturgischen Grundlagen kompakt festhalten (Datum/Feierform/Lesejahr/Lesungen/Antwortgesang und Ordnung), danach darauf aufbauend gestalten. Bei fachlicher Nachsteuerung die gesicherten Angaben beibehalten, sofern keine belegte Korrektur erforderlich ist. Bei fehlendem Zugriff nicht raten; den betroffenen Teil kennzeichnen.
 
 ### 3. Eigenständige Wort-Gottes-Feier
 
