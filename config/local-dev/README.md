@@ -49,3 +49,7 @@ PO bestätigt Installation von [v0.5.1](SYSTEMPROMPT_v0.5.1.md) und [Core v0.4.6
 ## Nachtrag 30.11.2026 – pastorale Restregression
 
 [L07/L07b ausgeführt](../../tests/runs/2026-11-30-AP5c-L07-L07b-PASTORAL-REGRESSION.md). INPUT_BYTES=500000 bestätigt. L07 PASS mit Vorbehalt, L07b Akuthilfe PASS, rechtliche Einordnung fehlerhaft; keine fachliche Freigabe. Core-Freeze unverändert.
+
+## Nachtrag 30.11.2026 – allgemeiner Quellenkatalog
+
+[Quellenkatalog v0.2.0](knowledge/Quellenkatalog_Katholische_Theologie_v0.2.0.md) nach PO-GO: allgemeine fachliche Dokumentensammlungen statt testfallspezifischer Links; 30 primäre Einträge (24 direkt geöffnet, 6 nur Suchtreffer, Einschränkungen ausgewiesen). v0.1.0 bleibt historisch erhalten. Nur v0.2.0 in der lokalen Fachbibliothek verwenden, bisherige Volltexte beibehalten. Keine Code-/Prompt-/Skill-/Baseline-Änderung. Abruf- und fachlicher Live-Nachweis noch offen.
