@@ -5,12 +5,12 @@ THEOAgent ist ein theologischer Arbeitsassistent für Bibelauslegung, Predigtarb
 ## Projektstand
 
 - `main` bündelt die freigegebene Requirements-Baseline v2.0.0, die dokumentierte THEOAgent-DEV-Konfiguration und deren Entwicklungs- und Testhistorie. **Die Übernahme der DEV-Artefakte ist keine Produktiv- oder Qualitätsfreigabe.**
-- `dev-v2` ist der aktive Entwicklungsbranch für SourceGuard v2. AP1 und AP2 sind konzeptionell abgeschlossen; AP3a und AP3b.1 erfolgreich lokal erprobt; AP3b.2 Core v0.3.0 implementiert, 25/25 Offline-Tests und 7/7 Freeze-Live-Testschritte PASS im begrenzten Markdown-Arbeitskontext; AP3c Core v0.4.3 technisch lokal abgenommen (PO 29.11.2026); fachliche und plattformbezogene Restrisiken dokumentiert.
+- `dev-v2-core-0.4.5` ist nach PO-Übernahme am 30.11.2026 der aktive AP5-Entwicklungsbranch (Gemma, Core v0.4.5). `dev-v2-core-0.4.4` bleibt Rückfallreferenz. `dev-v2` ist der bisherige Entwicklungsstand für SourceGuard v2. AP1 und AP2 sind konzeptionell abgeschlossen; AP3a und AP3b.1 erfolgreich lokal erprobt; AP3b.2 Core v0.3.0 implementiert, 25/25 Offline-Tests und 7/7 Freeze-Live-Testschritte PASS im begrenzten Markdown-Arbeitskontext; AP3c Core v0.4.3 technisch lokal abgenommen (PO 29.11.2026); fachliche und plattformbezogene Restrisiken dokumentiert.
 - `local-dev` und `drs-ki-test` bleiben historische Referenzstände. Der dokumentierte DRS:KI-DEV-Teststand stammt vom 18.11.2026.
 - **Historischer dokumentierter DRS:KI-DEV-Stand:** [Systemprompt v0.3.11](docs/drs-ki/THEOAGENT_DEV_SYSTEMPROMPT_v0.3.11.md), [SourceGuard v0.2.3](tools/drs_ki/sourceguard_web_poc_v0_2_3.py), [sieben Fachskills](config/drs-ki/README.md), [Test-/Übergabestand](docs/drs-ki/TESTSTAND_KNOWLEDGE_WEBSUCHE_SOURCEGUARD_2026-11-18.md).
 - [MCP-Integrationsarchitektur für DRS KI:W.E.G. v0.1.0](docs/drs-ki/MCP_INTEGRATIONSARCHITEKTUR_DRS_KI_WEG_v0.1.0.md) – technischer Diskussionsentwurf.
 
-## SourceGuard v2 – Entwicklungsstand (29.11.2026)
+## SourceGuard v2 – Entwicklungsstand (30.11.2026)
 
 | Arbeitspaket | Stand |
 |---|---|
@@ -23,10 +23,13 @@ THEOAgent ist ein theologischer Arbeitsassistent für Bibelauslegung, Predigtarb
 | AP3b.1 – Knowledge und Provenienz | [Core v0.2.0](https://github.com/baem-oss/THEOAgent/blob/df73e6d3975d04f1d60db97a51c905b4654706f0/tools/local_dev/sourceguard_v2_core.py); [Offline](tests/runs/2026-11-28-AP3B1-CORE-OFFLINE.md) 15/15 PASS; [Live](tests/runs/2026-11-28-AP3B1-CORE-LIVE.md) 2/2 PASS |
 | AP3b.2 – Freeze und gezielte Revision | [Core v0.3.0](https://github.com/baem-oss/THEOAgent/blob/a12ac95127936947c7cf20a6cf5a61882c3072cc/tools/local_dev/sourceguard_v2_core.py); [Offline-Testbericht und Live-Verfahren](tests/runs/2026-11-29-AP3B2-FREEZE-OFFLINE.md) 25/25 PASS; [Live-Test](tests/runs/2026-11-29-AP3B2-FREEZE-LIVE.md) 7/7 PASS im begrenzten Markdown-Arbeitskontext |
 | AP3c – Web | Technisch abgeschlossen (PO 29.11.2026); [Referenz Core v0.4.3](https://github.com/baem-oss/THEOAgent/blob/c2bda8860fecf93b9ba7e90fd49cb5cf77e13f59/tools/local_dev/sourceguard_v2_core.py); [Offline-Bericht](tests/runs/2026-11-29-AP3C-WEB-CONTRACT.md): 47/47 PASS laut damaligem Protokoll; [Live-Abschluss](tests/runs/2026-11-29-AP3C-WEB-LIVE.md): technische Integration PASS, fachliche Restrisiken offen |
-| AP4 – Frühe Live-Tests | [Technisch bereinigte lokale Fachkonfiguration](config/local-dev/README.md) v0.4.0 lokal installiert laut PO; [Live-Diagnose](tests/runs/2026-11-29-AP4-LOCAL-LIVE.md): 8 Fälle, revidiert 2 PASS (L07 Teilumfang) / 3 PARTIAL / 3 FAIL; QE-Review und Core-v0.4.4-Korrekturen dokumentiert; aktueller Regressionstest offen |
-| AP5–7 – Fachkonfiguration, Optimierung, Abnahme | Offen |
+| AP4 – Frühe Live-Tests | [Technisch bereinigte lokale Fachkonfiguration](config/local-dev/README.md) v0.4.0 lokal installiert laut PO; [Live-Diagnose](tests/runs/2026-11-29-AP4-LOCAL-LIVE.md): 8 Fälle, revidiert 2 PASS (L07 Teilumfang) / 3 PARTIAL / 3 FAIL; [Core v0.4.4 Regression](tests/runs/2026-11-29-AP4-CORE-0.4.4-LIVE.md) und [Modellvergleich mit Nachtrag](tests/runs/2026-11-29-AP4-MODELLVERGLEICH.md) dokumentiert; fachliche Freigabeblocker offen |
+| AP5a – Skill-Diagnose | [Abgeschlossen](tests/runs/2026-11-30-AP5a-SKILL-DIAGNOSE.md); Gemma-Fokus durch PO |
+| AP5b – Core v0.4.5 | [Offline](tests/runs/2026-11-30-AP5b-CORE-0.4.5-OFFLINE.md) 72/72 PASS; [Live und PO-Übernahme](tests/runs/2026-11-30-AP5b-CORE-0.4.5-LIVE.md) technische Entwicklungsbasis, Schemaexperiment deaktiviert |
+| AP5c/AP5d – Fachkonfiguration und Gemma-Regression | Nächster Schritt; [freigegebene Disposition](docs/reviews/2026-11-30-AP5-QE-DISPOSITION.md) |
+| AP6–7 – Optimierung, Abnahme | Offen |
 
-Maßgebliche Entwicklungsreferenz: [Zielarchitektur AP2.4, Revision 3](docs/architecture/AP2_4_TARGET_ARCHITECTURE.md), insbesondere Abschnitt 9 (PO-Entscheidung). [Fundstellengenauigkeit](docs/architecture/PO_FUNDSTELLENGENAUIGKEIT_2026-11-28.md): identifizierbarer Abschnitt statt obligatorischer Buchseite. Keine eigene Sicherheitsinfrastruktur, kryptografische Provenienz, zusätzliche Datenbank oder restriktive Antwortgates; vorhandene Plattformfunktionen nutzen. Die vertrauenswürdige Zielumgebung ist eine Architekturannahme, kein Sicherheitsnachweis. Baseline unverändert; lokale externe Datenflüsse und Nutzungsrechte bleiben zu klären. Offline-Tests der historischen Probes NOT_RUN; allgemeine Schutzvalidierung offen, begrenzter Freeze-Live-Test PASS. Keine Produktfreigabe.
+Maßgebliche Entwicklungsreferenz: [Zielarchitektur AP2.4, Revision 3](docs/architecture/AP2_4_TARGET_ARCHITECTURE.md), insbesondere Abschnitt 9 (PO-Entscheidung). [Fundstellengenauigkeit](docs/architecture/PO_FUNDSTELLENGENAUIGKEIT_2026-11-28.md): identifizierbarer Abschnitt statt obligatorischer Buchseite. Keine eigene Sicherheitsinfrastruktur, kryptografische Provenienz, zusätzliche Datenbank oder restriktive Antwortgates; vorhandene Plattformfunktionen nutzen. Die vertrauenswürdige Zielumgebung ist eine Architekturannahme, kein Sicherheitsnachweis. Baseline unverändert; lokale externe Datenflüsse und Nutzungsrechte bleiben zu klären. Historische Probe-Testberichte bleiben unverändert; aktuelle Offline-Gesamtsuite 72/72 PASS einschließlich Probes; allgemeine Schutzvalidierung offen, begrenzter Freeze-Live-Test PASS. Keine Produktfreigabe.
 
 ## Dokumentation
 
