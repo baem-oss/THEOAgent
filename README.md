@@ -1,6 +1,6 @@
 # THEOAgent
 
-THEOAgent ist ein theologischer Arbeitsassistent für Bibelauslegung, Predigtarbeit, Liturgie, Katechese, Kirchenrecht, Quellenrecherche und kritische Textprüfung.
+THEOAgent ist ein theologischer Arbeitsassistent für pastorale Aufgaben.
 
 ## Projektstand
 
