@@ -1,7 +1,7 @@
 """
 title: THEOAgent SourceGuard v2 – Core DEV
-version: 0.4.4
-description: Native Modellschleife mit Knowledge, Web, Freeze und kompakter Rechercheprovenienz; nur freigegebenes DEV-Testprofil.
+version: 0.4.5
+description: Native Modellschleife mit Knowledge, Web, Freeze, Rechercheprovenienz und begrenzter Ressourcensteuerung; nur freigegebenes DEV-Testprofil.
 """
 import asyncio
 import inspect
@@ -126,6 +126,10 @@ def validate_args(args, schema):
         return False
     if not Draft7Validator(params).is_valid(args):
         return False
+    # Leere IDs sind auch bei einem weniger strengen nativen Schema ungültig.
+    for key in ('id', 'file_id'):
+        if key in args and (not isinstance(args[key], str) or not args[key].strip()):
+            return False
     # Numerische Abrufparameter zusätzlich zum Werkzeugschema begrenzen.
     for key in ('start_line', 'end_line', 'max_chars', 'count'):
         if key in args and (type(args[key]) is not int or args[key] < 1):
@@ -256,9 +260,9 @@ def web_provenance(trace):
             requested = info.get('requested_url', '')
             requested = requested.replace('<', '%3C').replace('>', '%3E').replace('`', '%60')
             location = ('Angefragte URL: ' + requested + ' – ' if requested else '') + location
-            location += ' – %s Zeichen Text geliefert' % info['text_chars']
-            if info.get('truncated'):
-                location += ' (gekürzt)'
+        location += ' – %s Zeichen Text geliefert' % info['text_chars']
+        if info.get('truncated'):
+            location += ' (gekürzt)'
         lines.append('- ' + location)
     summary = ('\n\n---\n**Webtextabrufe dieser Antwort** (technischer Nachweis, '
                'keine fachliche Belegprüfung)\n' + '\n'.join(dict.fromkeys(lines))) if lines else ''
@@ -369,20 +373,23 @@ def strip_historical_diagnostics(messages):
 
 async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=10,
                    max_calls=20, input_bytes=48000, max_result_chars=60000, allow_web=False,
-                   secrets=(), retry_delay=0.2):
+                   secrets=(), retry_delay=0.2, final_with_schemas=False):
     """Native Modellantwort über den Callback complete beziehen; kein direkter externer Zugriff im Core."""
     started = time.perf_counter()
     dialog = redact(strip_historical_diagnostics(messages), secrets)
     eligible = {k: v for k, v in tools.items() if (allow_tools and k in NAMES) or (allow_web and k in WEB_NAMES)}
     schemas = prepare_tools(eligible, allow_web=allow_web)
-    trace = {'version': '0.4.4', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
+    trace = {'version': '0.4.5', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
     pending = []
     seen = set()
+    settled = set()
     retried = False
     final = False
     incomplete_reason = None
 
     def finish(answer, status, reason):
+        if incomplete_reason and incomplete_reason != reason:
+            trace['prior_reason'] = incomplete_reason
         trace.update(status=status, reason=reason, duration_ms=round((time.perf_counter()-started)*1000, 1))
         return redact(answer, secrets), trace
 
@@ -391,13 +398,20 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
         return len(pack([msgs, offered]).encode('utf-8')) <= input_bytes
 
     def fallback(reason):
-        return finish(LIMITATION, 'INCOMPLETE', reason)
+        answer = LIMITATION
+        if reason == 'empty_response' and incomplete_reason in ('budget', 'context_budget'):
+            answer = ('Die Recherche wurde durch die technische Ressourcenbegrenzung beendet; '
+                      'die abschließende Modellantwort blieb leer. Bitte grenze die benötigte '
+                      'Quelle oder Fragestellung ein. Technische Abrufnachweise ersetzen '
+                      'keine fachliche Auswertung.')
+        return finish(answer, 'INCOMPLETE', reason)
 
     for round_no in range(max_rounds + 2):
         if round_no >= max_rounds or trace['tool_calls'] >= max_calls:
             final = True
             incomplete_reason = incomplete_reason or 'budget'
-        offered = list(schemas.values()) if not final else []
+        # Experiment: Schemas im Abschluss erhalten, aber keine Aufrufe zulassen.
+        offered = list(schemas.values()) if not final or final_with_schemas else []
         request = list(dialog)
         if final:
             note = 'Technical limitation: no more tools. Answer only supported parts and disclose incomplete work.'
@@ -406,10 +420,14 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
             else:
                 request.insert(0, {'role': 'system', 'content': note})
         if not fits(request, offered):
-            if final:
+            # Auch Variante B muss die unveränderte Byte-Grenze einhalten.
+            if final and offered and final_with_schemas and fits(request, []):
+                offered = []
+            elif final:
                 return fallback('context_budget')
-            final, incomplete_reason = True, 'context_budget'
-            continue
+            else:
+                final, incomplete_reason = True, 'context_budget'
+                continue
         while True:
             trace['model_calls'] += 1
             # Versand und empfangene Modellantwort werden getrennt registriert.
@@ -417,7 +435,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                 event['submitted'] = True
             t = time.perf_counter()
             try:
-                response = decode(await complete(request, offered, bool(offered)))
+                response = decode(await complete(request, offered, bool(offered) and not final))
                 choice = response['choices'][0]
                 msg = choice['message']
                 if not isinstance(msg, dict):
@@ -425,10 +443,23 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                 for event in pending:
                     event['response_received'] = True
                 pending.clear()
-                usage = response.get('usage') or {}
-                trace['events'].append({'event': 'model_response', 'ms': round((time.perf_counter()-t)*1000, 1),
-                                        'prompt_tokens': usage.get('prompt_tokens') if isinstance(usage.get('prompt_tokens'), int) else None,
-                                        'finish_reason': choice.get('finish_reason') if choice.get('finish_reason') in ('stop', 'tool_calls', 'length', 'content_filter') else 'other'})
+                usage = response.get('usage')
+                usage = usage if isinstance(usage, dict) else {}
+                details = usage.get('completion_tokens_details')
+                details = details if isinstance(details, dict) else {}
+                event = {'event': 'model_response', 'ms': round((time.perf_counter()-t)*1000, 1),
+                         'prompt_tokens': usage.get('prompt_tokens') if type(usage.get('prompt_tokens')) is int else None,
+                         'finish_reason': choice.get('finish_reason') if choice.get('finish_reason') in ('stop', 'tool_calls', 'length', 'content_filter') else 'other',
+                         'final_round': final, 'schema_count': len(offered)}
+                # Nur numerische Nutzungsdaten und bereinigte technische Modellbezeichner.
+                for key, value in (('completion_tokens', usage.get('completion_tokens')),
+                                   ('reasoning_tokens', details.get('reasoning_tokens'))):
+                    if type(value) is int and value >= 0:
+                        event[key] = value
+                model = response.get('model')
+                if isinstance(model, str) and re.fullmatch(r'[A-Za-z0-9_./:-]{1,128}', model) and model == redact(model, secrets):
+                    event['reported_model'] = model
+                trace['events'].append(event)
                 break
             except Exception as exc:
                 trace['events'].append({'event': 'model_error'})
@@ -484,6 +515,8 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
             event = {'event': 'tool_result', 'call_id': redact(cid, secrets),
                      'name': name if isinstance(name, str) and name in schemas else 'not_allowed',
                      'executed': False, 'submitted': False, 'response_received': False}
+            if event['name'] == 'not_allowed' and isinstance(name, str) and re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}', name) and name == redact(name, secrets):
+                event['rejected_name'] = name
             raw = pack({'error': 'Tool not available or invalid arguments.'})
             t = time.perf_counter()
             try:
@@ -496,6 +529,11 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                     raise ValueError('secret_argument')
                 if not validate_args(args, schemas[name]):
                     raise ValueError('arguments')
+                # Identische reguläre/überlange Rückgaben nicht erneut abrufen.
+                # Fehlerhafte Rückgaben bleiben erneut versuchbar, das Gesamtbudget gilt weiter.
+                key = (name, json.dumps(args, sort_keys=True, ensure_ascii=False, allow_nan=False))
+                if key in settled:
+                    raise ValueError('duplicate')
                 # Erst nach Prüfung der Argumente den nativen Callable aufrufen.
                 trace['tool_calls'] += 1
                 event['executed'] = True
@@ -519,11 +557,20 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                     event['read'] = redact(info, secrets)
                 # Überlange Rückgaben explizit ablehnen statt still zu kürzen.
                 if len(raw) > max_result_chars:
-                    raw = pack({'error': 'Result too large; request a smaller range.'})
+                    if name == 'fetch_url':
+                        raw = pack({'error': 'Web result too large; no range retrieval available. Use a permitted alternative source or disclose the limitation.'})
+                    else:
+                        raw = pack({'error': 'Result too large; request a smaller range.'})
                     event['status'] = 'oversize'
-            except Exception:
+                if event['status'] in ('returned', 'oversize'):
+                    settled.add(key)
+            except Exception as exc:
                 event['status'] = 'tool_error' if event['executed'] else 'rejected'
-                raw = pack({'error': 'Tool failed or arguments not permitted. Try a permitted alternative or disclose the limitation.'})
+                if not event['executed'] and isinstance(exc, ValueError) and str(exc) == 'duplicate':
+                    event['rejection_reason'] = 'duplicate'
+                    raw = pack({'error': 'Identical request already returned a result or exceeded the result limit in this answer. Use the earlier result or a different permitted request; disclose missing evidence.'})
+                else:
+                    raw = pack({'error': 'Tool failed or arguments not permitted. Try a permitted alternative or disclose the limitation.'})
             event['ms'] = round((time.perf_counter()-t)*1000, 1)
             event['result_chars'] = len(raw)
             trace['events'].append(event)
@@ -721,7 +768,8 @@ def workspace_context(messages):
     return state, prior_assistant
 
 
-async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_web=False, input_bytes=48000):
+async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_web=False, input_bytes=48000,
+                         max_result_chars=60000, final_with_schemas=False):
     """Normale Aufträge zurückgeben (None); Statuswechsel und gezielte Revisionen separat behandeln."""
     started = time.perf_counter()
     if not messages or messages[-1].get('role') != 'user':
@@ -739,7 +787,7 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
         # Revisionen ohne verwaltete Arbeitsfassung bleiben normale Modellaufträge.
         return None
     result = workspace_action(state, command)
-    trace = {'version': '0.4.4', 'events': [], 'model_calls': 0, 'tool_calls': 0,
+    trace = {'version': '0.4.5', 'events': [], 'model_calls': 0, 'tool_calls': 0,
              'available_tools': [], 'status': 'COMPLETED', 'reason': 'workspace_' + result,
              'duration_ms': round((time.perf_counter()-started)*1000, 1)}
     if result == 'adopted':
@@ -767,7 +815,9 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
     request.append({'role': 'user', 'content': 'Arbeitsfassung (Kontext):\n' + state['text'] +
                     '\n\nZielabschnitt: ' + target + '\nOriginalabschnitt:\n' + state['text'][start:end] +
                     '\n\nÄnderungsauftrag: ' + detail})
-    answer, trace = await run_core(request, tools, complete, allow_tools=allow_tools, allow_web=allow_web, input_bytes=input_bytes)
+    answer, trace = await run_core(request, tools, complete, allow_tools=allow_tools, allow_web=allow_web,
+                                   input_bytes=input_bytes, max_result_chars=max_result_chars,
+                                   final_with_schemas=final_with_schemas)
     candidate = revision_text(state['text'], target, answer) if trace['status'] == 'COMPLETED' else None
     if candidate is None or not valid_revision(state['text'], candidate, target):
         trace.update(status='INCOMPLETE', reason='workspace_revision_rejected')
@@ -795,6 +845,8 @@ class Pipe:
         ENABLE_WEB_TOOLS: bool = Field(default=False, description='Enable ONLY after operator verifies native search/fetch protection chain and authorizes external data flows; synthetic DEV only')
         INPUT_BYTES: int = Field(default=48000, ge=4096, le=1000000)
         MAX_OUTPUT_TOKENS: int = Field(default=4096, ge=256, le=16384)
+        MAX_RESULT_CHARS: int = Field(default=60000, ge=1024, le=500000, description='Maximum characters per tool result; input byte budget still applies')
+        FINAL_WITH_SCHEMAS: bool = Field(default=False, description='DEV A/B experiment: include allowed schemas with tool_choice none in final round')
         SHOW_DIAGNOSTICS: bool = Field(default=False)
 
     def __init__(self):
@@ -833,13 +885,15 @@ class Pipe:
             async def complete(dialog, schemas, allow):
                 payload = {'model': target, 'messages': dialog, 'stream': False,
                            'max_tokens': self.valves.MAX_OUTPUT_TOKENS}
-                if schemas and allow:
-                    payload.update(tools=schemas, tool_choice='auto')
+                if schemas:
+                    payload.update(tools=schemas, tool_choice='auto' if allow else 'none')
                 return await generate_chat_completion(__request__, payload, user)
             workspace = await workspace_turn(messages, __tools__ or {}, complete,
                                              allow_tools=self.valves.ENABLE_NATIVE_TOOLS,
                                              allow_web=self.valves.ENABLE_WEB_TOOLS,
-                                             input_bytes=self.valves.INPUT_BYTES)
+                                             input_bytes=self.valves.INPUT_BYTES,
+                                             max_result_chars=self.valves.MAX_RESULT_CHARS,
+                                             final_with_schemas=self.valves.FINAL_WITH_SCHEMAS)
             if workspace is not None and workspace[2] is not None:
                 answer, _, trace = workspace
             else:
@@ -852,13 +906,21 @@ class Pipe:
                 answer, trace = await run_core(messages, __tools__ or {}, complete,
                                                allow_tools=self.valves.ENABLE_NATIVE_TOOLS,
                                              allow_web=self.valves.ENABLE_WEB_TOOLS,
-                                               input_bytes=self.valves.INPUT_BYTES)
+                                               input_bytes=self.valves.INPUT_BYTES,
+                                             max_result_chars=self.valves.MAX_RESULT_CHARS,
+                                             final_with_schemas=self.valves.FINAL_WITH_SCHEMAS)
                 if workspace is not None:
                     answer = ('**Separate Antwort – Arbeitsfassung unverändert.**\n\n' + answer)
             # Technischen Abrufnachweis und optionale Diagnose getrennt anhängen.
             answer += provenance_summary(trace)
             if self.valves.SHOW_DIAGNOSTICS:
                 # Eingangsbestand und Auswahl unabhängig vom Modellverhalten anzeigen.
+                trace['configuration'] = {'input_bytes': self.valves.INPUT_BYTES,
+                                          'max_output_tokens': self.valves.MAX_OUTPUT_TOKENS,
+                                          'max_result_chars': self.valves.MAX_RESULT_CHARS,
+                                          'final_with_schemas': self.valves.FINAL_WITH_SCHEMAS}
+                if re.fullmatch(r'[A-Za-z0-9_./:-]{1,128}', target) and target == redact(target):
+                    trace['configuration']['target_model'] = target
                 trace['tool_inventory'] = tool_diagnostics(
                     __tools__, allow_tools=self.valves.ENABLE_NATIVE_TOOLS,
                     allow_web=self.valves.ENABLE_WEB_TOOLS)
