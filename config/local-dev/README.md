@@ -25,3 +25,7 @@ Statische Prüfung in der Repository-Operation: sieben Skills vorhanden, sechs u
 - qualitaetskontrolle: e806a626807b57d80c081d3b1f0910204ee5a22c
 - theologische-grundlagen: 12ee540127f5fc869f6a6b88142e34848551163d
 - theologische-quellenpruefung: afbef2fa4495d0f41a962c65ec6e5bd34656f5ae
+
+## Nachtrag 30.11.2026 – AP5c, Iteration 1
+
+[Systemprompt v0.5.0](SYSTEMPROMPT_v0.5.0.md) nach PO-GO als DEV-Testkandidat. Nur Prompt des vollständigen Gemma-Profils austauschen, sieben Skills, Knowledge, Core v0.4.5 und Valves unverändert. INPUT_BYTES=500000, MAX_RESULT_CHARS=200000, MAX_OUTPUT_TOKENS=4096, FINAL_WITH_SCHEMAS=false. [Änderungsnachweis und vorab festgelegter Testplan](../../tests/runs/2026-11-30-AP5c-FACHKONFIGURATION-v0.5.0.md). Rückfall: v0.4.0 wieder zuweisen. Keine fachliche, Rechte- oder Produktivfreigabe.
