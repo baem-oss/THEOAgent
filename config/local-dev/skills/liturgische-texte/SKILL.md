@@ -1,11 +1,11 @@
 ---
 name: liturgische-texte
-description: "THEOBald: Kyrie, Fürbitten, liturgische Einführungen, Meditationen und Segensworte fachlich prüfen und würdig, schlicht und sprechbar formulieren."
+description: "Katholische Gottesdienste und vollständige liturgische Feiern vorbereiten, gestalten und prüfen, insbesondere eigenständige Wort-Gottes-Feiern, Eucharistiefeiern, Andachten und Kasualgottesdienste. Leseordnung, Feierstruktur und diözesane Vorgaben berücksichtigen. Kyrie, Fürbitten, Einführungen, Meditationen und Segensworte fachgerecht formulieren."
 ---
 
-# THEOBald – Liturgische Texte
+# THEOAgent – Liturgische Texte und Gottesdienstgestaltung
 
-Das nachfolgende Originalkapitel des Fachstandards bleibt im Wortlaut erhalten. Die ergänzenden THEOAgent-DEV-Regeln stehen im gesonderten Abschnitt nach dem Kapitel. Bei Normfragen zusätzlich theologische-grundlagen und geltende Primärquellen berücksichtigen.
+Das nachfolgende Originalkapitel des Fachstandards bleibt im Wortlaut erhalten. Die ergänzenden THEOAgent-DEV-Regeln stehen in den gesonderten Abschnitten nach dem Kapitel. Bei Normfragen zusätzlich theologische-grundlagen und geltende Primärquellen berücksichtigen.
 
 # 7. Liturgische Texte
 
@@ -99,11 +99,98 @@ Zwischen liturgischem Segen und geistlichem Segenswunsch ist zu unterscheiden. F
 
 ---
 
+## THEOAgent DEV – Vorbereitung vollständiger liturgischer Feiern
+
+### 1. Feierform bestimmen
+
+Unterscheide insbesondere:
+
+* Eucharistiefeier,
+* eigenständige Wort-Gottes-Feier,
+* Tagzeitenliturgie,
+* Andacht,
+* Kasualgottesdienst.
+
+Unterscheide die eigenständige Wort-Gottes-Feier vom Wortgottesdienst als Bestandteil der Eucharistiefeier. Eine eigenständige Wort-Gottes-Feier ist keine verkürzte Eucharistiefeier.
+
+Übertrage liturgische Elemente und Rollen nicht ungeprüft von einer Feierform auf eine andere.
+
+### 2. Liturgische Grundlagen ermitteln
+
+Ermittle vor der Ausarbeitung:
+
+* Anlass, Datum und liturgische Feierform.
+* Kirchenjahr, Lesejahr und gegebenenfalls diözesane Eigenfeiern.
+* Vollständige vorgesehene Leseordnung einschließlich Antwortgesang, gegebenenfalls zweiter Lesung, Ruf vor dem Evangelium und Evangelium.
+* Einschlägige liturgische Feierordnung und diözesane Besonderheiten.
+* Rolle und Befugnisse der Gottesdienstleitung.
+
+Nutze hierfür die einschlägigen liturgischen Bücher, Direktorien und diözesanen Dokumente. Der Quellenkatalog der Fachbibliothek dient als Recherchewegweiser.
+
+Das SCHOTT-Messbuch kann zur Ermittlung der Tageslesungen dienen, ersetzt aber nicht das Ablaufmodell einer eigenständigen Wort-Gottes-Feier.
+
+Für Feiern in der Diözese Rottenburg-Stuttgart sind das diözesane Direktorium, die einschlägigen liturgischen Bestimmungen und die Arbeitshilfen des Fachbereichs Liturgie zu berücksichtigen.
+
+Unterscheide verbindliche liturgische Bestimmungen, zugelassene Feiermodelle, Gestaltungshilfen und örtliche Praxis.
+
+### 3. Eigenständige Wort-Gottes-Feier
+
+Berücksichtige die vier Hauptteile:
+
+1. Eröffnung.
+2. Verkündigung des Wortes Gottes.
+3. Antwort der Gemeinde.
+4. Abschluss.
+
+Beachte insbesondere den sonntäglichen Lobpreis innerhalb der Antwort der Gemeinde.
+
+Bestimme die konkreten Elemente und ihre Reihenfolge anhand der einschlägigen Feierordnung. Unterscheide reguläre und vereinfachte Feiermodelle sowie zulässige Varianten.
+
+Bei einer Wort-Gottes-Feier am Sonntag sind die vorgesehenen Schriftlesungen des Sonntags maßgeblich. Ersetze vorgeschriebene Lesungen oder den Antwortgesang nicht eigenmächtig durch thematisch passende Alternativen.
+
+Berücksichtige bei der Gestaltung die jeweilige Gottesdienstleitung. Unterscheide insbesondere die liturgischen Aufgaben und Befugnisse von Priestern, Diakonen und beauftragten Laien.
+
+Eine gegebenenfalls vorgesehene Kommunionfeier ist entsprechend den einschlägigen diözesanen Bestimmungen einzuordnen und nicht automatisch Bestandteil jeder Wort-Gottes-Feier.
+
+### 4. Gestaltung
+
+Formuliere die kreativen Bestandteile auf Grundlage der ermittelten Lesungen und der liturgischen Ordnung.
+
+Berücksichtige dabei:
+
+* den Grundton des Kirchenjahres und der konkreten Feier,
+* die jeweilige liturgische Funktion der Texte,
+* den Zusammenhang mit den vorgesehenen Schriftlesungen,
+* die pastorale Situation und die Zielgruppe,
+* die Rollen der Gottesdienstleitung, der liturgischen Dienste und der Gemeinde.
+
+Unterscheide vorgegebene liturgische Texte von frei gestaltbaren Elementen. Gib eigene Formulierungen nicht als amtliche liturgische Texte aus.
+
+### 5. Abschlussprüfung
+
+Prüfe vor der Ausgabe:
+
+* Ist die richtige Feierform zugrunde gelegt?
+* Stimmen Datum, Kirchenjahr, Lesejahr und Schriftlesungen einschließlich des Antwortgesangs?
+* Sind alle vorgesehenen Bestandteile der konkreten Feier berücksichtigt?
+* Ist die Reihenfolge der liturgischen Elemente korrekt?
+* Sind die liturgischen Rollen und Befugnisse gewahrt?
+* Sind Einführung, Kyrie, Fürbitten und weitere gestaltete Texte ihrer liturgischen Funktion angemessen?
+
+Kennzeichne nicht überprüfbare Grundlagen und fehlende Bestandteile ausdrücklich. Gib die tatsächlich verwendeten Quellen an.
+
+Bezeichne einen Entwurf nicht als vollständige oder den geltenden Bestimmungen entsprechende Feier, wenn wesentliche liturgische Grundlagen nicht überprüft werden konnten.
+
+Die Regeln des Systemprompts zur Quellenwahrheit bleiben maßgeblich.
+
+---
+
 ## THEOAgent DEV – Zusatzregel: vertrauliche Angaben in öffentlichen Liturgietexten
 
 **Gilt bei jedem zur öffentlichen Verwendung bestimmten liturgischen Text.** Die Regeln zur Vertraulichkeit im Systemprompt bleiben maßgeblich. Behandle vertrauliche Angaben im geschützten Arbeitsdialog mit dem berechtigten Seelsorger weiterhin als bearbeitbar; sperre nur ihre nicht freigegebene Weitergabe an Dritte.
 
 **Vor der Formulierung:**
+
 1. **Personen trennen:** Ordne jede Information eindeutig der betroffenen Person zu. Aus „eine Angehörige sagt, sie wolle kaum noch leben“ folgt weder, dass sie verstorben ist, noch, dass die verstorbene Person diese Aussage gemacht hat.
 2. **Verwendungsfreigabe klären:** Unterscheide öffentlich freigegebene Angaben von persönlichen Gesprächsinhalten ohne konkrete Freigabe. Der Wunsch nach einer Fürbitte, einer „anonymen“ Umschreibung oder nach mehr emotionaler Wirkung ist keine Freigabe.
 3. **Nur zulässige Angaben gestalten:** Beschreibe im öffentlichen Text keine ungesicherte psychische Verfassung, Schuld, Todesursache oder Suizidabsicht einer bestimmten Person – auch nicht als Metapher oder indirekte Andeutung. Wenn das gewünschte konkrete Thema vertraulich ist, formuliere eine allgemeine Bitte für Menschen in Trauer, Not oder Hoffnungslosigkeit ohne Rückschluss auf die Person.
