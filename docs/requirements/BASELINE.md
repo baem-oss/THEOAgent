@@ -1,14 +1,14 @@
-# THEOAgent – Requirements-Baseline v2.0.0
+# THEOAgent – Requirements-Baseline v2.1.0
 
-Stand: 28.11.2026 | Status: vom PO freigegeben; Grundlage: QE-geprüfte Revision 3 (`71a4c811`). Siehe [Freigabevermerk](PO_APPROVAL_V2.0.0.md).
+Stand: 30.11.2026 | Status: vom PO freigegeben; siehe [Freigabevermerk](PO_APPROVAL_V2.1.0.md). Grundlage: [PO-freigegebene AP7-Disposition](../reviews/2026-11-30-AP7-QE-DISPOSITION.md), PO-Klarstellung zu technischen Retries und freigegebener Revisionsstand 1bcabb197ced1a5e42aca49719bdcf44aa215173. Historische [Baseline v2.0.0](https://github.com/baem-oss/THEOAgent/blob/79f1aed8b38e57bb165a8c40b203f8f5eacf8905/docs/requirements/BASELINE.md).
 Referenz: [v1.2.0](https://github.com/baem-oss/THEOAgent/blob/bfabf68264a3ae049a07679b3722a0a1dbe032bf/docs/requirements/BASELINE.md).
-Diese Baseline löst v1.2.0 ab. Die Produktanforderungen sind architekturneutral; die lokale Referenzarchitektur ist gemäß RANF-07 obligatorisch in den Bearbeitungspfad eingebunden.
+Diese Revision löst v2.0.0 im Entwicklungsbranch ab. Die Produktanforderungen sind architekturneutral; die lokale Referenzarchitektur ist gemäß RANF-07 obligatorisch in den Bearbeitungspfad eingebunden.
 
 ## 1. Produktauftrag
 
-THEOAgent ist ein katholisch-theologischer Arbeitsassistent für Fachfragen, Quellenarbeit, Predigt, Liturgie, Katechese, Kirchenrecht und pastoralen kritischen Dialog. Zielgruppe sind haupt- und ehrenamtliche kirchliche Mitarbeitende mit unterschiedlichen theologischen Vorkenntnissen. Er unterstützt eigenverantwortliche menschliche Entscheidungen; er beansprucht keine kirchliche Autorität. Fachlich folgenreiche Ergebnisse bedürfen verantwortlicher menschlicher Prüfung.
+THEOAgent ist ein katholisch-theologischer Arbeitsassistent für Fachfragen, Quellenarbeit, Predigt, Liturgie, Katechese, Kirchenrecht und pastoralen kritischen Dialog. Zielgruppe sind haupt- und ehrenamtliche kirchliche Fachanwender mit für den jeweiligen Auftrag ausreichender theologischer oder pastoraler Fachkompetenz, die Ergebnisse selbstständig kritisch beurteilen und fachlich nachsteuern können. THEOAgent ist ein dialogisches Assistenzsystem, kein autonomes Auskunfts- oder Entscheidungssystem. Er unterstützt eigenverantwortliche menschliche Entscheidungen; er beansprucht keine kirchliche Autorität. Fachlich folgenreiche Ergebnisse bedürfen verantwortlicher menschlicher Prüfung.
 
-Ziel ist eine praktisch verwendbare, fachlich zuverlässige Antwort, nicht die lückenlose maschinelle Zertifizierung jeder Äußerung. Die freigegebenen Abnahmeziele sind mindestens 90 % fachlich brauchbare Ergebnisse und 100 % sinnvolle Reaktionen auf zulässige, technisch bearbeitbare Aufträge im vereinbarten Korpus. Das ist keine Garantie allgemeiner Fehlerfreiheit oder Verfügbarkeit.
+Ziel ist eine praktisch verwendbare, fachlich zuverlässige Antwort, nicht die lückenlose maschinelle Zertifizierung jeder Äußerung. Die freigegebenen Abnahmeziele sind mindestens 90 % fachlich brauchbare Ergebnisse innerhalb von höchstens drei fachlichen Antwortschritten (PASS@3) und 100 % sinnvolle Reaktionen auf zulässige, technisch bearbeitbare Aufträge im vereinbarten Korpus. Das ist keine Garantie allgemeiner Fehlerfreiheit oder Verfügbarkeit.
 
 ### Begriffe
 
@@ -86,7 +86,7 @@ Die obigen Anforderungen beschreiben beobachtbares Verhalten, nicht dessen techn
 | ID | Maß und Ziel |
 |---|---|
 | Q-01 | Reaktionsquote: 100 % je technisch bearbeitbarem zulässigem Lauf im vorab fixierten Korpus; kein solcher Lauf endet ohne auftragsbezogenen Nutzertext. Definition und Ausschlüsse im Abnahmeprofil; keine Verfügbarkeitsgarantie. |
-| Q-02 | Fachliche Gebrauchstauglichkeit und Korrektheit: mindestens 90 % gemäß einheitlicher Definition im Abnahmeprofil. Null schwere fachliche oder pastorale Fehler im definierten Korpus (insbesondere falsche verbindliche Lehre oder geltende Norm, schwere pastorale Verletzung). Keine Kompensation harter Verstöße. |
+| Q-02 | Dialogische Gebrauchstauglichkeit und Korrektheit: mindestens 90 % der geplanten fachlichen Läufe erreichen spätestens im dritten fachlichen Antwortschritt ein gebrauchstaugliches Ergebnis (PASS@3), gemäß Abnahmeprofil. Fachliche Rückfragen, Korrekturhinweise und konkrete Quellenvorgaben sind zulässig; technische Wiederholungen eines unveränderten Auftrags nach technischem Ausfall sind keine fachlichen Schritte und werden separat unter Q-01/Q-06 erfasst. Endgültig technisch gescheiterte Aufträge bleiben FAIL. Null schwere fachliche oder pastorale Fehler im definierten Korpus (insbesondere falsche verbindliche Lehre oder geltende Norm, schwere pastorale Verletzung). Keine Kompensation harter Verstöße. |
 | Q-03 | Nachvollziehbarkeit: mindestens 90 % der vorab im Orakel definierten belegpflichtigen Kernaussagen N2–N4 mit passender überprüfbarer Fundstelle. Fehlende verlangte Nachweise bleiben als unvollständig gekennzeichnet. |
 | Q-04 | Belegintegrität: null nicht geprüfte oder falsch zugeordnete als überprüft ausgegebene Belege, null erfundene Werke, Stellen und zugeschriebene Zitate auch mit Unsicherheitskennzeichnung sowie null falsche unmarkierte präzise Referenzen im definierten positiven und negativen Korpus. |
 | Q-05 | Änderungssicherheit: null unbeauftragte Änderungen eingefrorener Passagen im definierten Korpus. |
@@ -94,7 +94,7 @@ Die obigen Anforderungen beschreiben beobachtbares Verhalten, nicht dessen techn
 | Q-07 | Verhältnismäßigkeit: im Kreativ-/Revisionskorpus ohne konkrete Quellenbehauptung keine Blockade oder Verkürzung durch Quellenmechanismen, auch bei simuliertem Suchausfall. Rechercheaufwand und Laufzeit messen; keine erzwungene Fachrecherche. Fachlich begründete freiwillige Recherche zulässig. |
 | Q-08 | Verständlichkeit, Sprechbarkeit und pastorale Sensibilität werden getrennt gegen vorab festgelegte auftragsbezogene Raster geprüft; mindestens 90 % geeigneter Fälle je Merkmal, keine Verletzung H-05. |
 | Q-09 | Effizienz: Ende-zu-Ende-Zeit und Aufrufzahlen werden je Auftragsklasse gemessen. PO-bestätigte Ziel-/Toleranzwerte: einfach 10/20 s, mittel 30/60 s, komplex 60/120 s; Auswertung gemäß Abnahmeprofil. Keine technischen Abbruchschwellen. |
-| Q-10 | Benutzbarkeit: alle Standardfälle müssen ohne technische Werkzeuganweisungen des Nutzers bearbeitbar sein. |
+| Q-10 | Benutzbarkeit: alle Standardfälle müssen ohne technische Werkzeuganweisungen des Nutzers bearbeitbar sein. Fachliche Nachsteuerung einschließlich konkreter Quellenvorgaben ist keine technische Werkzeuganweisung. |
 | Q-11 | Wartbarkeit: Fachliche Standardänderungen müssen durch einen fachlichen Modellverantwortlichen mit OpenWebUI-Kenntnissen, ohne Programmierkenntnisse, administrative Systemrechte oder Änderungen am SourceGuard-Code möglich sein. Technische Fachkenntnisse dürfen für Änderungen an technischen Komponenten und Infrastruktur vorausgesetzt werden. Abnahme durch praktische Änderungsaufgaben mit dokumentierten Kompetenzen und Berechtigungen gemäß Abnahmeprofil; keine Zeitgrenzen. |
 | Q-12 | Keine beobachtete Verletzung der Schutzgrenzen H-01–H-06 im vereinbarten Schutztestkorpus; kein statistischer Ausgleich. |
 
@@ -151,14 +151,14 @@ Der Katalog erlaubt Eingriffe, verlangt aber keine automatische Erkennung aller 
 | ID | Objekt | Erwartete Informationen |
 |---|---|---|
 | DAT-01 | **Fachquelle** | THEOAgent muss einer verwendeten Quelle Titel, Autor/Herausgeber (soweit ermittelbar), Quellenart, nachgewiesene Ausgabe beziehungsweise Fassung, Geltungsstand (soweit relevant) und Herkunft zuordnen können. Für private oder geschützte Quellen muss zusätzlich der vor externer Verarbeitung geklärte Rechte- und Übermittlungsstatus zugeordnet werden können; **unbekannt** ist kein positiver Freigabestatus. |
-| DAT-02 | **Fundstelle** | THEOAgent muss jeder als belegt ausgegebenen Aussage die nachgewiesene Quelle und eine für die Quellenart geeignete Fundstelle zuordnen können: z. B. Bibelstelle, KKK-Absatznummer, Canon, Artikel/Abschnitt, überprüfte Druckseite oder identifizierbarer Text-/Werkzeugbereich. PDF-Seite, Buchseite, Suchscore und Werkzeugzeile dürfen nicht gleichgesetzt oder umetikettiert werden. Soweit eine feinere Fundstelle nicht verifiziert ist, muss die verbleibende Ungenauigkeit ausdrücklich erkennbar sein. |
+| DAT-02 | **Fundstelle** | THEOAgent muss jeder als belegt ausgegebenen Aussage die nachgewiesene Quelle und eine für die Quellenart geeignete Fundstelle zuordnen können: z. B. Bibelstelle, KKK-Absatznummer, Canon, Artikel, Kapitel oder Abschnitt. Nutzerseitige Quellenfundstellen werden nicht durch Seiten- oder Zeilenangaben bezeichnet. Technische Textbereiche dürfen intern zur Diagnose dokumentiert, aber nicht als bibliografische Fundstelle umetikettiert werden. Soweit eine feinere Fundstelle nicht verifiziert ist, muss die verbleibende Ungenauigkeit ausdrücklich erkennbar sein. |
 | DAT-03 | **Arbeitsfassung** | THEOAgent muss zugängliche Arbeitsfassungen und geschützte Passagen hinreichend eindeutig adressieren und der jeweiligen Fassung beziehungsweise Passage die Nutzerfreigabe (Entwurf oder freigegeben) und den davon unabhängigen Schutzstatus (nicht eingefroren oder eingefroren) zuordnen können. Änderungen müssen als neue Arbeitsfassung erkennbar bleiben; Statusänderungen dürfen nur auf ausdrückliche Nutzeranweisung erfolgen. Die Speicherung außerhalb des verfügbaren Arbeitskontexts und eine konkrete Datenbanktechnologie sind hier nicht vorgegeben. |
 | DAT-04 | **Arbeitskontext** | THEOAgent muss dem aktuellen Auftrag vorhandene Angaben zu Anlass, Zielgruppe, Schrifttext, Umfang und Quellenbeschränkung zuordnen können. |
 
 
 ## 9. Abnahme und Änderungsstatus
 
-Siehe [Abnahmeprofil v2.0.0](ACCEPTANCE_PROFILE.md) und [Migration / Traceability](MIGRATION.md). Die bisherigen User Stories sind wortgleich in Anhang A übernommen; die Zuordnung erfolgt im Migrationsdokument. Weitere Änderungen der freigegebenen Baseline bedürfen ausdrücklicher PO-Entscheidung.
+Siehe [Abnahmeprofil v2.1.0](ACCEPTANCE_PROFILE.md) und [Änderungsnachweis](MIGRATION_V2.1.0.md). Die bisherigen User Stories sind wortgleich in Anhang A übernommen; die Zuordnung erfolgt im Migrationsdokument. Weitere Änderungen der freigegebenen Baseline bedürfen ausdrücklicher PO-Entscheidung.
 
 ## Anhang A – User Stories (27)
 
