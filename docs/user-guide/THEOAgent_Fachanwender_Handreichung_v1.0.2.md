@@ -1,6 +1,6 @@
 # THEOAgent – Handreichung für Fachanwender
 
-**Version:** 1.0.2 – Entwurf zur Prüfung · **Stand:** 02.12.2026
+**Version:** 1.0.2 – PO-freigegeben · **Stand:** 02.12.2026
 
 ## 1. Wofür THEOAgent gedacht ist
 
