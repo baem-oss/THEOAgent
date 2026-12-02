@@ -13,7 +13,7 @@ Dieses Paket richtet sich an den DRS:KI-Administrator, der THEOAgent für eine b
 | Acht Fachskills | [Installation/skills](Installation/skills/) |
 | Quellenkatalog v0.2.2 | [Quellenkatalog](Installation/knowledge/Quellenkatalog_Katholische_Theologie_v0.2.2.md) |
 
-Die Dateien entsprechen unverändert dem Entwicklungsstand vom 02.12.2026. Die technische Referenzumgebung ist OpenWebUI 0.11.4. Die Kompatibilität mit der tatsächlichen DRS:KI-Instanz ist noch nachzuweisen.
+Die Installationsdateien entsprechen unverändert dem Entwicklungsstand vom 02.12.2026. Die technische Referenzumgebung ist OpenWebUI 0.11.4. Die Kompatibilität mit der tatsächlichen DRS:KI-Instanz ist noch nachzuweisen.
 
 ## 2. Einrichtung in DRS:KI DEV
 
@@ -54,7 +54,7 @@ Nach Freigabe diese beiden Dokumente bereitstellen:
 | Dokument | Status |
 |---|---|
 | [Fachanwender-Handreichung v1.0.2](Testanwender/THEOAgent_Fachanwender_Handreichung_v1.0.2.md) | PO-abgenommen |
-| [Leitfaden Praxiserprobung v1.0.0](Testanwender/THEOAgent_Leitfaden_Praxiserprobung_v1.0.0.md) | Entwurf; QE-Review und PO-Abnahme offen |
+| [Leitfaden Praxiserprobung v1.0.0](Testanwender/THEOAgent_Leitfaden_Praxiserprobung_v1.0.0.md) | QE-Review abgeschlossen; freigegebene Findings eingearbeitet und statisch geprüft; PO-Endabnahme offen |
 
 Der Leitfaden enthält bereits die Rückmeldevorlage und ein Beispiel. Eine separate Vorlage oder ein eigenes Rückmeldesystem ist nicht erforderlich.
 
@@ -62,9 +62,9 @@ Der Leitfaden enthält bereits die Rückmeldevorlage und ein Beispiel. Eine sepa
 
 - Technische Integration und notwendige Schutz-/Funktionstests mit dem Projektteam abschließen. Modell, Skills, Knowledge, Webpfad und Dokumentenverarbeitung prüfen.
 - Prüfen, ob die technische Diagnose sichtbar ist und die Kopierfunktion der Antwort sie vollständig mitliefert. Die ursprüngliche Nutzerfrage wird separat kopiert.
-- Zulässigen Datenumfang und sichere Weitergabe der Rückmeldungen einschließlich Diagnose klären.
-- Ansprechpartner, Erprobungszeitraum und Rückmeldekanal festlegen. E-Mail oder vorhandenes Ticketsystem sind mögliche Wege; die Entscheidung ist offen.
-- Freigegebenen Leitfaden bereitstellen; PO- und Betreiberfreigabe für die Erprobung einholen und Zugriff auf die ausgewählten Testanwender begrenzen.
+- Zulässigen Datenumfang (einschließlich eigener Vorlagen) und sichere Weitergabe der Rückmeldungen einschließlich Diagnose klären. Der Schutz vertraulicher Informationen hat Vorrang vor Vollständigkeit; nicht freigegebene Inhalte dürfen nicht übermittelt werden.
+- Zugang, Ansprechpartner, Erprobungszeitraum und Rückmeldekanal festlegen und die organisatorischen Angaben im Leitfaden ergänzen. E-Mail, vorhandenes Ticketsystem oder Rückmeldeformular sind mögliche Wege; die Entscheidung ist offen. Der gewählte Kanal muss lange Texte und unverfälschte Diagnoseblöcke aufnehmen können, berechtigten Zugriff, Speicherung und Löschung regeln sowie Rückfragen und Nachverfolgung bei geringem Aufwand ermöglichen.
+- PO-Endabnahme des Leitfadens und PO-/Betreiberfreigabe für die Erprobung einholen; freigegebene Unterlagen bereitstellen und Zugriff auf die ausgewählten Testanwender begrenzen. Die Nutzung des synthetischen DEV-Profils mit realen vertraulichen Arbeitsmaterialien ist nicht freigegeben.
 
 Erst danach beginnt die fachliche Praxiserprobung. Die Bereitstellung dieses Pakets ist keine Produktiv- oder Einsatzfreigabe.
 
