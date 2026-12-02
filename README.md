@@ -2,9 +2,11 @@
 
 **Stand:** 02.12.2026 · **Status:** Bereitstellungsvorbereitung, noch keine Einsatzfreigabe
 
-Dieses Paket richtet sich an den DRS:KI-Administrator, der THEOAgent für eine begrenzte fachliche Erprobung bereitstellt. Die Testanwender wählen ihre Aufgaben selbst. Es gibt keine vorgegebenen Testfälle.
+Dieses Paket richtet sich an das Betreuungsteam der Praxiserprobung in DRS:KI. Es enthält die Komponenten zur technischen Bereitstellung sowie die Unterlagen für die Begleitung der Testanwender. Die Testanwender wählen ihre Aufgaben selbst. Es gibt keine vorgegebenen Testfälle.
 
-## 1. Was wird installiert?
+Das Betreuungsteam koordiniert die Bereitstellung mit den technisch Verantwortlichen, organisiert den Zugang und die Einführung, begleitet die Teilnehmenden, nimmt Rückmeldungen entgegen und koordiniert deren Auswertung mit dem Projektteam. Technische Arbeiten, die Administratorrechte erfordern, werden durch entsprechend berechtigte Personen durchgeführt. Freigabeentscheidungen bleiben beim PO und beim Betreiber im jeweiligen Zuständigkeitsbereich.
+
+## 1. Technische Komponenten
 
 | Bestandteil | Datei / Ordner |
 |---|---|
@@ -15,7 +17,9 @@ Dieses Paket richtet sich an den DRS:KI-Administrator, der THEOAgent für eine b
 
 Die Installationsdateien entsprechen unverändert dem Entwicklungsstand vom 02.12.2026. Die technische Referenzumgebung ist OpenWebUI 0.11.4. Die Kompatibilität mit der tatsächlichen DRS:KI-Instanz ist noch nachzuweisen.
 
-## 2. Einrichtung in DRS:KI DEV
+## 2. Technische Einrichtung in DRS:KI DEV
+
+Dieser Abschnitt richtet sich an die technisch Verantwortlichen im Betreuungsteam bzw. beim Betreiber.
 
 1. Betreiberfreigabe, Plattformversion, zulässige Datenflüsse und Berechtigungen mit dem Projektteam klären.
 2. SourceGuard Core als OpenWebUI-Pipe bereitstellen. Python-Abhängigkeiten: pydantic und jsonschema; die verwendeten OpenWebUI-Schnittstellen müssen verfügbar sein.
@@ -58,7 +62,7 @@ Nach Freigabe diese beiden Dokumente bereitstellen:
 
 Der Leitfaden enthält bereits die Rückmeldevorlage und ein Beispiel. Eine separate Vorlage oder ein eigenes Rückmeldesystem ist nicht erforderlich.
 
-## 5. Vor Freischaltung für Testanwender
+## 5. Vorbereitung der Erprobung durch das Betreuungsteam
 
 - Technische Integration und notwendige Schutz-/Funktionstests mit dem Projektteam abschließen. Modell, Skills, Knowledge, Webpfad und Dokumentenverarbeitung prüfen.
 - Prüfen, ob die technische Diagnose sichtbar ist und die Kopierfunktion der Antwort sie vollständig mitliefert. Die ursprüngliche Nutzerfrage wird separat kopiert.
@@ -66,6 +70,8 @@ Der Leitfaden enthält bereits die Rückmeldevorlage und ein Beispiel. Eine sepa
 - Zugang, Ansprechpartner, Erprobungszeitraum und Rückmeldekanal festlegen und die organisatorischen Angaben im Leitfaden ergänzen. E-Mail, vorhandenes Ticketsystem oder Rückmeldeformular sind mögliche Wege; die Entscheidung ist offen. Der gewählte Kanal muss lange Texte und unverfälschte Diagnoseblöcke aufnehmen können, berechtigten Zugriff, Speicherung und Löschung regeln sowie Rückfragen und Nachverfolgung bei geringem Aufwand ermöglichen.
 - PO-Endabnahme des Leitfadens und PO-/Betreiberfreigabe für die Erprobung einholen; freigegebene Unterlagen bereitstellen und Zugriff auf die ausgewählten Testanwender begrenzen. Die Nutzung des synthetischen DEV-Profils mit realen vertraulichen Arbeitsmaterialien ist nicht freigegeben.
 
-Erst danach beginnt die fachliche Praxiserprobung. Die Bereitstellung dieses Pakets ist keine Produktiv- oder Einsatzfreigabe.
+Während der Erprobung begleitet das Betreuungsteam die Teilnehmenden bei organisatorischen und technischen Fragen, nimmt positive wie negative Rückmeldungen entgegen und leitet sie über den vereinbarten, zulässigen Weg zur Auswertung weiter. Es gibt keine zusätzlichen Testaufgaben oder Mindestzahlen vor. Zum Abschluss bündelt es die Erfahrungen und die Gesamteinschätzungen der Teilnehmenden gemeinsam mit dem Projektteam.
+
+Erst nach Erfüllung der Voraussetzungen beginnt die fachliche Praxiserprobung. Die Bereitstellung dieses Pakets ist keine Produktiv- oder Einsatzfreigabe.
 
 Bei technischen Abweichungen oder fehlenden Komponenten bitte das Projektteam kontaktieren, bevor die Erprobung beginnt.
