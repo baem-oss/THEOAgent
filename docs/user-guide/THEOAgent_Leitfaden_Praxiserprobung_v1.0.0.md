@@ -71,6 +71,10 @@ Falls keine technischen Informationen angezeigt werden oder THEOAgent überhaupt
 
 Übermitteln Sie ausschließlich Inhalte, deren Weitergabe zulässig ist. Das gilt auch für die automatisch mitkopierten Informationen. Wenn Sie unsicher sind, beschreiben Sie das Problem zunächst ohne den vollständigen Gesprächsverlauf.
 
+### Wohin senden Sie Ihre Rückmeldung?
+
+Den vorgesehenen Rückmeldeweg teilen wir Ihnen vor Beginn der Erprobung mit. Die folgende Vorlage können Sie unabhängig davon verwenden.
+
 ### Vorlage für Ihre Rückmeldung
 
 **Datum:**
