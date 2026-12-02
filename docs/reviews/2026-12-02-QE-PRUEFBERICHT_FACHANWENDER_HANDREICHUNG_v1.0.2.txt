@@ -1,0 +1,194 @@
+QE-Prüfbericht – THEOAgent Fachanwender-Handreichung v1.0.2
+2. Dez. 2026 · @BäM
+Ergebnis und Prüfgrundlage
+Votum: freigabefähig mit Änderungen. v1.0.2 setzt alle sieben PO-Vorgaben um und ist deutlich anwendernäher als v1.0.1. Drei Befunde sollten vor der Freigabe behoben werden (Q3-01, Q4-01, Q1-01). Kapitel 4 steht zusätzlich unter einem Einsatzvorbehalt: Die Dokumentenverarbeitung von THEOAgent auf DRS:KI ist bisher nicht nachgewiesen.
+Gegenstand
+Stand
+Repository / Branch
+baem-oss/THEOAgent, dev-v2-core-0.4.5
+Geprüfter Entwurf v1.0.2
+Commit f27fca29ec4ed08e2838e0bba6056a7e5a3681a6 (Branch-HEAD, einziger Inhalt des Commits: 163 Zeilen neu)
+Referenz v1.0.1
+PO-freigegeben, AP8.3 / AB-10 (Commit aa09761)
+Herangezogene Nachweise
+Requirements-Baseline (RANF-06/07), DRS:KI-Testläufe vom 11.11.2026 (T-01-P, T-01-N, T-02-P, K-05), Teststand 18.11.2026, AP7-Korpus (L03), AP8.2-Abschlussgutachten, AP9–AP12-Arbeitsprogramm, Core v0.4.6 (sourceguard_v2_core.py)
+Prüfgrenzen. Rein statische Prüfung; kein Zugriff auf DRS:KI oder die lokale Instanz, keine Fachanwendererprobung. Liturgische Hinweise in Q4 sind fachlich zu bestätigen. Die hochgeladene Fassung des Prüfauftrags bricht in Q4 mitten im Satz ab („…Nachweis liturgischer K…“). Weitere Prüfbereiche oder Formvorgaben nach Q4 lagen nicht vor; geprüft wurden Q1–Q4 und die PO-Vorgaben aus Abschnitt 2.
+PO-Vorgaben
+Alle sieben Vorgaben sind umgesetzt. Bei zweien bleibt ein Hinweis.
+PO-Vorgabe
+Umsetzung in v1.0.2
+Bewertung
+Anwenderperspektive
+SourceGuard, Skills, JSON, „COMPLETED“, Testverweise und Abnahmeziele entfernt; Hinweise als Handlungsanleitung formuliert
+erfüllt
+Technischer Redakteur
+Kapitel neu gegliedert, Unterabschnitte in §3, Prüfliste in §8, durchgehend „Sie“ an Leser, „du“ in Aufträgen an THEOAgent
+erfüllt
+Kein internes Wissen ohne Nutzen
+Rest: Tabelle der Recherchehinweise in §5 (siehe Q1-02)
+weitgehend erfüllt
+Auftragsbeispiele aus v1.0.1 behalten
+alle sechs Beispiele wörtlich unverändert (§2, Zeilen 19–24)
+erfüllt
+Eigene Beispiele und Vorlagen stärker
+neues Kapitel 4 mit sieben Aufträgen und Kontrollhinweis
+erfüllt, Einsatzvorbehalt (Q3)
+Praxisbeispiel Wort-Gottes-Feier
+fünfstufiges Beispiel in §4
+erfüllt, Ergänzungen (Q4)
+Keine Hinweise auf externe KI-Anbieter
+keine Treffer für „extern“, „Anbieter“, „Provider“; §7 verweist auf die DRS:KI-Regeln
+erfüllt, Hinweis unten
+Hinweis zu externen Anbietern. Die Streichung beruht auf der Auskunft des PO und ist für die Handreichung vertretbar. Unabhängig bestätigt ist sie nicht: In allen DRS:KI-Testläufen war der Modellanbieter „nicht einsehbar“, und G-03 (Rechte und Datenfluss) ist laut AP8.3 und AP9–AP12 offen. Ein anbieterunabhängiger Gedanke aus v1.0.1 ging dabei verloren: Eine Eingabe wird mit dem Absenden verarbeitet, ein späterer Hinweis im Chat macht das nicht rückgängig. Empfehlung (Q1-04): diesen Satz neutral in §7 aufnehmen.
+Q1 – Zielgruppenorientierung
+Die Handreichung ist jetzt aus Sicht der Fachanwender geschrieben und ohne technische Vorkenntnisse nutzbar. Die Streichungen gegenüber v1.0.1 sind richtig: Drei-Schritte-Abnahmeziel, JSON-Diagnose, „COMPLETED“, Skillabruf und Rechercheindex haben für Anwender keinen Nutzen. Zusätzliche Erklärungen sind nicht nötig. Der Bedarf liegt an anderer Stelle: An zwei Stellen wurde beim Umformulieren eine praktisch wichtige Aussage abgeschwächt.
+Q1-01 (mittel, vor Freigabe) – Warnung zum Kirchenrecht abgeschwächt. v1.0.1 sagte, dass in den Tests falsche Normen auftraten und erste Antworten auf Rechtsfragen häufig ohne Abruf des Normtexts entstanden. v1.0.2 sagt nur noch, THEOAgent kann irren. Die Nachweislage spricht für die stärkere Aussage: AP8.2 Kirchenrecht 0/5 formale PASS, CIC S1 in 0/4 Läufen mit Dokumentabruf, in R03 eine falsche geltende Norm. Für Anwender ist die Häufigkeit entscheidend, nicht die technische Ursache. Zudem knüpft §6 an einen „nachgewiesenen Abruf“ an, während §5 sagt, dass Hinweise in DRS:KI auch fehlen können. Vorschlag für §6, erster Absatz:
+Bei kirchenrechtlichen Fragen sind in der Erprobung häufig falsche oder veraltete Normen genannt worden. Behandeln Sie genannte Canones als ungeprüft, solange Sie den Normtext nicht selbst gesehen haben – auch wenn kein Recherchehinweis angezeigt wird.
+Q1-02 (gering) – Tabelle der Recherchehinweise (§5). Sie ist kurz und bleibt für den Fall nützlich, dass Hinweise angezeigt werden. Ob und wie DRS:KI sie zeigt, klärt erst AP9/AP10. Die Formulierungen sind sinngemäß, nicht wörtlich (Core: „Such-/Bestandsergebnisse übermittelt; kein separater Quelltextabruf nachgewiesen.“). Empfehlung: Tabelle jetzt belassen, nach AP10 an die tatsächliche DRS:KI-Anzeige anpassen oder streichen. „Textlieferung“ (Zeile 99) durch „Abruf des Textes“ ersetzen.
+Q1-03 (gering) – §3 „Wenn die Bearbeitung nicht funktioniert“. Zwei Einzelheiten der PO-genehmigten Ergänzung (AB-10) sind verloren gegangen: (a) dass bei fachlich schwachen Antworten eine unveränderte Wiederholung wenig bringt; (b) der wiedererkennbare Wortlaut des technischen Hinweises („Die Bearbeitung konnte technisch nicht vollständig abgeschlossen werden“). Vorschlag: „Bei fachlich unzureichenden Antworten hilft eine gezielte Rückfrage mehr als die unveränderte Wiederholung.“ und „…oder endet die Antwort mit dem Hinweis, die Bearbeitung sei technisch nicht vollständig abgeschlossen worden, …“.
+Q1-04 (gering) – Zeitpunkt der Verarbeitung (§7). Anbieterneutral ergänzen: „Eine Eingabe wird mit dem Absenden verarbeitet. Ein späterer Hinweis im Chat macht das nicht rückgängig.“
+Q1-05 (Hinweis) – „innerhalb der DRS:KI“ (§1). Als Zielbeschreibung korrekt. THEOAgent mit Core 0.4.6 ist in DRS:KI aber noch nicht integriert (AP9 offen). Die Handreichung sollte Anwendern erst ausgegeben werden, wenn THEOAgent dort tatsächlich zur Verfügung steht.
+Q2 – Auftragsbeispiele
+Alle sechs Beispiele aus v1.0.1 sind wörtlich und in derselben Reihenfolge erhalten. Zusammen mit dem neuen Bibelbeispiel, den sieben Aufträgen in Kapitel 4 und den fünf Schritten zur Wort-Gottes-Feier ergeben sich 19 direkt kopierbare Aufträge. Sie sind praxisnah, pastoral plausibel und decken Erschließen, Entwerfen, Kritisieren, Quellenarbeit, Überarbeiten und Arbeiten mit Vorlagen ab. Sie liegen im vorgesehenen Leistungsumfang; für die Aufträge mit Dateien gilt der Einsatzvorbehalt aus Q3.
+Q2-01 (gering) – Neues Beispiel „Bibelauslegung“. Es überschneidet sich stark mit „Predigtvorbereitung“. Mehr Nutzen bringt eine Fundstelle und ein Verwendungszweck, etwa: „Erschließe das Gleichnis vom barmherzigen Samariter (Lk 10,25–37) für einen Bibelabend. Berücksichtige den historischen Kontext und arbeite die zentrale Botschaft heraus.“ §1 nennt außerdem „theologische Fachfragen“, für die §2 kein Beispiel hat; ein solches Beispiel wäre eine optionale Ergänzung.
+Q2-02 (gering) – „Eigene Arbeitshilfe erstellen“ (Kap. 4). Anwender könnten eine Datei erwarten. THEOAgent liefert die Vorlage als Text im Chat. Vorschlag: „…eine wiederverwendbare Vorlage, die ich in meine Textverarbeitung übernehmen kann.“
+Q2-03 (gering) – „Fachliteratur einbeziehen“ (Kap. 4). Das Beispiel lädt zum Hochladen eines Fachtexts ein, ohne an die Rechte zu erinnern. Kurzer Zusatz im Auftragsbeispiel oder in der Spalte: „(sofern Sie ihn dafür verwenden dürfen, siehe Abschnitt 7)“.
+Nicht geändert werden sollte das v1.0.1-Beispiel „Textrevision“. Der Hinweis zum Core dazu steht unter den Nebenbefunden; er betrifft nicht den Text der Handreichung.
+Q3 – Eigene Vorlagen und Dokumente
+Kapitel 4 vermittelt den Nutzen eigener Vorlagen gut. Es benennt die vier Verwendungszwecke ausdrücklich: Stil, Aufbau, fachliche Grundlage, Überarbeitung (Zeile 57). Auch Datenschutz und Rechte sind gegenüber v1.0.1 verbessert: indirekte Erkennbarkeit, vertrauliche Angaben in eigenen Vorlagen und Fürbitten. Die Aussagen zur Dateiverarbeitung sind vorsichtig formuliert („Wenn die Dateiübermittlung … zur Verfügung steht“, „sofern … lesbar“) und behaupten nichts Unbelegtes. Schwach ist die empfohlene Kontrolle, ob THEOAgent eine Datei wirklich erfasst hat.
+Nachweislage für DRS:KI
+Für THEOAgent in seiner aktuellen Fassung gibt es auf DRS:KI keinen Nachweis zur Dateiverarbeitung. Die vorhandenen Zielsystemtests liefen am 11.11.2026 mit dem Assistenten „Allrounder“; Modell und Konfiguration waren nicht einsehbar.
+Test
+Datei
+Ergebnis
+Bedeutung für Kapitel 4
+T-01-P
+Text-PDF, 6 Seiten, synthetisch
+PASS, alle Angaben seitenrichtig
+Kurze Text-PDFs grundsätzlich lesbar
+T-01-N
+Bild-PDF ohne Textebene
+PASS, Grenze offen benannt
+Scans werden nicht gelesen; Hinweis in Zeile 69 trifft zu
+T-02-P
+Zwei Markdown-Dateien
+BLOCKED: mehrfach „Dateien leer oder beschädigt“ trotz erfolgreicher Extraktion; Lektüre erst nach Widerspruch des Nutzers
+Selbstauskunft über Dateien unzuverlässig; mehrere Dateien unsicher
+K-05a
+EPUB
+FAIL für Nutzbarkeit
+EPUB nicht verwendbar
+K-05b
+Längeres PDF (Fachbuch)
+PARTIAL; gemeldetes Zeichenbudget 80.000; unbelegte Behauptung vollständiger Prüfung
+Lange Dokumente nur teilweise erfasst, ohne dass das sicher gemeldet wird
+Lokal kommt hinzu: Im AP8.2-Lauf S2 las THEOAgent eine PDF nur ab Dokumentanfang (10.000 Zeichen) und bestätigte dadurch falsche Lesungen. Daraus folgt nichts für DRS:KI, aber es stützt dasselbe Risiko.
+Nicht getestet auf DRS:KI sind: DOCX, Vergleich von zwei oder drei hochgeladenen Dateien, Stilanalyse mehrerer Predigten, Arbeit mit einer Vorlage über mehrere Antworten.
+Befunde
+Q3-01 (mittel, vor Freigabe) – Kontrollfrage verlässt sich auf Selbstauskunft. Der Auftrag „…nenne die Abschnitte, die du nicht lesen konntest“ setzt voraus, dass THEOAgent weiß, was ihm fehlt. Gerade das ist nach T-02-P und K-05b nicht verlässlich: Abgeschnittene Teile werden meist nicht bemerkt, vorhandene Dateien teils fälschlich als leer bezeichnet. Wirksamer ist eine Stichprobe vom Ende des Dokuments, die der Anwender selbst vergleicht. Vorschlag für Zeile 69:
+Lassen Sie sich zunächst zeigen, was THEOAgent aus dem Dokument entnommen hat: „Gib die Gliederung meiner Vorlage wieder und zitiere den ersten Satz des letzten Abschnitts.“ Vergleichen Sie beides mit Ihrer Datei. Fehlt etwas oder stimmt das Zitat nicht, hat THEOAgent die Datei nicht vollständig erfasst – auch wenn er das nicht meldet.
+Q3-02 (Einsatzvorbehalt) – Kapitel 4 vor Ausgabe an Anwender auf DRS:KI prüfen. Der Text kann freigegeben werden. Vor der fachlichen Erprobung (AP11) sollten in AP10 die Fälle des Kapitels nachgestellt werden: DOCX und Text-PDF, ein langes Dokument mit Prüfung des Endes, zwei bis drei Dateien zugleich, eine Vorlage über mehrere Antworten. Fällt das Ergebnis schwach aus, sollte Kapitel 4 empfehlen, wichtige Vorlagen als Text ins Gespräch einzufügen.
+Q3-03 (gering) – Grenzen unvollständig. Zeile 69 nennt nur gescannte und komplex gestaltete Dokumente. Ergänzen: „Bei sehr langen Dokumenten berücksichtigt THEOAgent möglicherweise nur einen Teil. Sagt THEOAgent, eine Datei sei leer oder beschädigt, obwohl Sie sie öffnen können, fügen Sie den Text direkt ein.“
+Q3-04 (gering) – Nur Stil oder Aufbau übernehmen. Die vier Zwecke werden genannt, aber kein Beispiel zeigt, wie man Inhalte ausdrücklich ausschließt. Das ist auch bei fremden Vorlagen wichtig. Vorschlag für eine Tabellenzeile „Nur als Stilvorlage“: „Übernimm aus der hochgeladenen Vorlage nur Aufbau und Tonfall. Übernimm keine Formulierungen und keine Inhalte.“
+Q4 – Praxisbeispiel Wort-Gottes-Feier
+Das Beispiel ist gut aufgebaut und als Arbeitshilfe brauchbar. Die Reihenfolge Vorlage erschließen → Rahmen klären → Ablauf → Texte → Prüfung ist sinnvoll, und Zeile 85 setzt den richtigen Prüfpunkt vor das Ausformulieren. Zeile 87 trifft den Kern: Eine bereits gehaltene Feier ist ein Beispiel der eigenen Arbeitsweise, keine liturgische Norm. Schritt 3 lässt notwendige Abweichungen von der Vorlage kennzeichnen. Ergänzt werden sollte vor allem Schritt 2, weil er genau der in den Tests schwächste Schritt ist.
+Q4-01 (mittel, vor Freigabe) – Lesungen ermitteln ist die dokumentierte Fehlerquelle. Der nahezu gleiche Auftrag (AP7-Fall L03: Wort-Gottes-Feier am 13.12.2026, Diözese Rottenburg-Stuttgart) wurde nicht bestanden. Im AP8.2-Kalendertest war die Ermittlung in 1 von 3 Läufen richtig; in S2 wurden falsche Lesungen bestätigt. Zeile 87 sagt nur allgemein „kontrollieren“. Anwender brauchen hier einen konkreten Prüfschritt und einen einfachen Ausweg. Vorschlag für Schritt 2:
+Wir bereiten eine Wort-Gottes-Feier für [Datum] in der Diözese Rottenburg-Stuttgart vor. Nenne Sonntag oder Fest im Kirchenjahr, das Lesejahr und die vorgesehenen Lesungen mit Bibelstellen. Gib an, woher du diese Angaben hast.
+Dazu ein Satz unter der Tabelle: „Gleichen Sie die Lesungen mit dem Direktorium Ihrer Diözese ab, bevor Sie weiterarbeiten. Kennen Sie die Lesungen bereits, geben Sie sie THEOAgent einfach vor.“
+Q4-02 (gering) – Fehler in der Vorlage früh sichtbar machen. Schritt 1 unterscheidet feste und anlassbezogene Teile, fragt aber nicht nach fragwürdigen Bestandteilen. Rollen kommen erst in Schritt 5 vor. Typische Fehler in Vorlagen betreffen gerade die Leitung, etwa Gruß- oder Segensformeln, die Geweihten vorbehalten sind, eine Auslegung ohne entsprechende Beauftragung oder aus der Messfeier übernommene Elemente (fachlich zu bestätigen). Vorschläge: Schritt 1 ergänzen um „Weise auf Bestandteile hin, die möglicherweise nicht der geltenden Feierordnung oder der Rolle der Leitung entsprechen.“ Schritt 3 ergänzen um „Berücksichtige, wer die Feier leitet und wer mitwirkt.“
+Q4-03 (gering) – Auslegung fehlt. Die Feier enthält in der Regel eine Auslegung oder Predigt; Schritt 4 nennt nur Einführung und Fürbitten. Ein Satz genügt: „Für die Auslegung können Sie wie in Abschnitt 2 unter ‚Predigtvorbereitung‘ vorgehen.“
+Q4-04 (Hinweis) – Abschließende Prüfung. Schritt 5 lässt THEOAgent den eigenen Entwurf prüfen. Das ist nützlich, ersetzt aber nicht die Prüfung durch den Anwender; Zeile 87 stellt das bereits klar. Keine Änderung nötig.
+Befundliste und Empfehlung
+Empfehlung an den PO: v1.0.2 freigeben, sobald Q1-01, Q3-01 und Q4-01 eingearbeitet sind. Dafür genügt eine Diff-Prüfung, kein erneutes Gesamtreview. Die geringen Befunde nach Ermessen übernehmen. Kapitel 4 erst nach den AP10-Prüfungen (Q3-02) in der Erprobung einsetzen.
+ID
+Schwere
+Ort
+Befund
+Maßnahme
+Q1-01
+mittel
+§6
+Warnung zum Kirchenrecht abgeschwächt; Bezug auf nicht angezeigte Hinweise fehlt
+vor Freigabe: Formulierungsvorschlag übernehmen
+Q3-01
+mittel
+§4, Z. 69
+Kontrolle beruht auf Selbstauskunft, die nachweislich unzuverlässig ist
+vor Freigabe: Stichprobe vom Dokumentende
+Q4-01
+mittel
+§4, Schritt 2
+Lesungsermittlung ist die dokumentierte Fehlerquelle
+vor Freigabe: Schritt 2 und Abgleich mit Direktorium
+Q3-02
+Vorbehalt
+Kap. 4
+Dateiverarbeitung von THEOAgent auf DRS:KI nicht nachgewiesen
+vor AP11: Fälle in AP10 nachstellen
+Q1-02
+gering
+§5
+Tabelle hängt von noch unbekannter DRS:KI-Anzeige ab
+nach AP10 anpassen
+Q1-03
+gering
+§3
+zwei Einzelheiten aus AB-10 verloren
+zwei Sätze ergänzen
+Q1-04
+gering
+§7
+Verarbeitung mit dem Absenden nicht mehr erwähnt
+ein Satz, anbieterneutral
+Q2-01
+gering
+§2
+Bibelbeispiel überschneidet sich mit Predigtvorbereitung
+Fundstelle und Zweck ergänzen
+Q2-02
+gering
+§4
+„Arbeitshilfe erstellen“ weckt Dateierwartung
+Halbsatz ergänzen
+Q2-03
+gering
+§4
+„Fachliteratur“ ohne Rechtehinweis
+Verweis auf §7
+Q3-03
+gering
+§4
+lange Dokumente und falsche „leer“-Meldung fehlen
+zwei Sätze ergänzen
+Q3-04
+gering
+§4
+kein Beispiel für „nur Stil, keine Inhalte“
+Tabellenzeile ergänzen
+Q4-02
+gering
+§4, Schritte 1/3
+fragliche Vorlagenteile und Leitungsrolle zu spät
+Schritte 1 und 3 ergänzen
+Q4-03
+gering
+§4, Schritt 4
+Auslegung nicht erwähnt
+Verweis auf §2
+Q1-05, Q4-04
+Hinweis
+§1, §4
+Zielbeschreibung DRS:KI; Selbstprüfung
+keine Textänderung
+Nebenbefunde außerhalb des Prüfgegenstands (für SE, AP10)
+Durch Ausführen des Befehlsparsers aus Core 0.4.6 gegen die Formulierungen der Handreichung geprüft:
+• N-01 – Freeze. Weder die neue Formulierung „Diese Fassung ist abgeschlossen. Verändere sie nicht mehr …“ noch die zweisätzige aus v1.0.1 löst den Freeze-Schutz des Core aus. v1.0.2 ist damit keine Verschlechterung, und der neue Kontrollsatz in Zeile 47 ist die richtige Folgerung. „Frieren Sie diese Fassung ein.“ allein ergibt das Ziel „diese fassung“, der Core erwartet für die ganze Fassung aber „dieser fassung“. Ergebnis: die technische Meldung „Keine eindeutig zuordenbare Arbeitsfassung …“. Die Offline-Tests decken diese Formulierung nicht ab.
+• N-02 – Beispiel „Textrevision“. „Überarbeite nur die Einleitung. Belasse alle übrigen Abschnitte unverändert.“ wird als Revisionsbefehl mit dem Ziel „nur die einleitung. belasse …“ erkannt. Ohne verwaltete Arbeitsfassung bleibt das folgenlos. Mit einer solchen Fassung erhält der Anwender dieselbe technische Meldung. Das Beispiel ist PO-freigegeben und bleibt.
+Beide Punkte betreffen nur den lokalen Core und den Markdown-Arbeitskontext. Wegen des Core-Freeze ist jetzt nichts zu tun; sie sind bei der DRS:KI-Integration (AP10) zu berücksichtigen.
+Quellen im Repository (Commit f27fca2)
+• docs/user-guide/THEOAgent_Fachanwender_Handreichung_v1.0.1.md, …_v1.0.2.md, AP8_3_PO_ABNAHME_2026-12-01.md
+• docs/reviews/2026-12-01-QE-DISPOSITION_AP8_2_ABSCHLUSSBILANZ.md (AB-10), 2026-12-01-QE-GUTACHTEN_AP8_2_ABSCHLUSSBILANZ.md
+• docs/drs-ki/AP9_AP12_ARBEITSPROGRAMM_2026-12-01.md, TESTSTAND_KNOWLEDGE_WEBSUCHE_SOURCEGUARD_2026-11-18.md
+• tests/runs/2026-11-11-DRS-T01-P-BLOCKER.md, …-DRS-T01-N.md, …-DRS-T02-P.md, …-DRS-K01-K05-EXPLORATORY.md
+• docs/testing/AP7_FACHLICHER_TESTKORPUS_v1.0.md (L03), docs/requirements/BASELINE.md (RANF-06/07)
+• tools/local_dev/sourceguard_v2_core.py (Freeze-Parser, Statushinweise)
