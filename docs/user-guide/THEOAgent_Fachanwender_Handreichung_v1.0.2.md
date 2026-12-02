@@ -22,7 +22,7 @@ Sie können mit THEOAgent in Ihrer gewohnten Sprache arbeiten. Besondere technis
 | Konkrete Feier | Bereite eine Wort-Gottes-Feier für [Datum] in der Diözese Rottenburg-Stuttgart vor. Ermittle zuerst die vorgesehenen Lesungen und die maßgebliche Feierordnung. |
 | Quellenarbeit | Erläutere Dei Verbum 12 anhand des Originaltexts. Ordne jede wesentliche Aussage einer Fundstelle zu. |
 | Textrevision | Überarbeite nur die Einleitung. Belasse alle übrigen Abschnitte unverändert. |
-| Bibelauslegung | Erschließe das Gleichnis vom barmherzigen Samariter. Berücksichtige den historischen Kontext und arbeite die zentrale Botschaft heraus. |
+| Bibelauslegung | Erschließe das Gleichnis vom barmherzigen Samariter (Lk 10,25–37) für einen Bibelabend. Berücksichtige den historischen Kontext und arbeite die zentrale Botschaft heraus. |
 
 Bezieht sich Ihre Frage auf ein bestimmtes Werk, nennen Sie Autor, Werk oder Dokument. Soll ausschließlich eine bestimmte Quelle verwendet werden, sagen Sie das ausdrücklich: „Beantworte die Frage ausschließlich anhand dieses Dokuments. Wenn du nicht darauf zugreifen kannst, teile mir das mit.“
 
@@ -38,7 +38,7 @@ Eine erste Antwort ist häufig ein Arbeitsentwurf. Sie müssen nicht alle Einzel
 
 Weitere hilfreiche Rückfragen sind: „Welche anderen theologischen Deutungen sind möglich?“ oder „Geht meine zentrale Predigtaussage tatsächlich aus dem Evangelium hervor?“
 
-Gezielte Rückfragen können ein Ergebnis verbessern, garantieren aber keine richtige Antwort. Bleiben Zweifel bestehen, prüfen Sie selbst am Original oder wenden Sie sich an eine fachkundige Stelle. Prüfen und korrigieren Sie auch frühere Aussagen, wenn Sie diese weiterverwenden möchten.
+Bei fachlich unzureichenden Antworten hilft eine gezielte Rückfrage meist mehr als die unveränderte Wiederholung. Gezielte Rückfragen können ein Ergebnis verbessern, garantieren aber keine richtige Antwort. Bleiben Zweifel bestehen, prüfen Sie selbst am Original oder wenden Sie sich an eine fachkundige Stelle. Prüfen und korrigieren Sie auch frühere Aussagen, wenn Sie diese weiterverwenden möchten.
 
 ### Mit längeren Texten arbeiten
 
@@ -48,7 +48,7 @@ Kontrollieren Sie bei weiteren Überarbeitungen, ob die vereinbarten Abschnitte 
 
 ### Wenn die Bearbeitung nicht funktioniert
 
-Kündigt THEOAgent eine weitere Recherche an oder bleibt die Antwort unvollständig, arbeitet er nach Ende der Antwort nicht selbstständig weiter. Bitten Sie erneut um die Bearbeitung oder grenzen Sie die Aufgabe ein. Bei einer leeren Antwort oder rein technischen Fehlermeldung kann eine unveränderte Wiederholung sinnvoll sein.
+Kündigt THEOAgent eine weitere Recherche an oder endet die Antwort mit dem Hinweis, die Bearbeitung sei technisch nicht vollständig abgeschlossen worden, oder bleibt die Antwort unvollständig, arbeitet er nach Ende der Antwort nicht selbstständig weiter. Bitten Sie erneut um die Bearbeitung oder grenzen Sie die Aufgabe ein. Bei einer leeren Antwort oder rein technischen Fehlermeldung kann eine unveränderte Wiederholung sinnvoll sein.
 
 ## 4. Mit eigenen Beispielen, Vorlagen und Dokumenten arbeiten
 
@@ -64,9 +64,12 @@ Sagen Sie ausdrücklich, wozu das Dokument dienen soll: als Beispiel für Ihren 
 | Katechese weiterentwickeln | Verwende die hochgeladene Erstkommunionkatechese als Ausgangspunkt. Entwickle Vorschläge für eine altersgerechte Überarbeitung. |
 | Dokumente vergleichen | Vergleiche die beiden hochgeladenen Gottesdienstentwürfe hinsichtlich ihres Aufbaus und ihrer pastoralen Ausrichtung. |
 | Fachliteratur einbeziehen | Berücksichtige bei der Beurteilung meines Predigtentwurfs auch den hochgeladenen Fachtext zur Homiletik. Belege deine Kritik anhand konkreter Textstellen. |
-| Eigene Arbeitshilfe erstellen | Erstelle aus meinen Gottesdienstentwürfen eine wiederverwendbare Vorlage für weitere Feiern. |
+| Eigene Arbeitshilfe erstellen | Erstelle aus meinen Gottesdienstentwürfen eine wiederverwendbare Vorlage für weitere Feiern, die ich in meine Textverarbeitung übernehmen kann. |
+| Nur Aufbau und Stil übernehmen | Übernimm aus der hochgeladenen Vorlage nur Aufbau und Tonfall. Übernimm keine Formulierungen und keine Inhalte. |
 
-Lassen Sie sich zunächst zeigen, welche Inhalte THEOAgent aus einem Dokument entnehmen konnte. Fragen Sie beispielsweise: „Gib die Gliederung meiner Vorlage wieder und nenne die Abschnitte, die du nicht lesen konntest.“ Vergleichen Sie die Antwort mit Ihrer Datei. Insbesondere gescannte oder komplex gestaltete Dokumente können Schwierigkeiten bereiten. Wenn wichtige Teile fehlen, stellen Sie diese gegebenenfalls als Text im Gespräch bereit.
+Vergewissern Sie sich zunächst, dass THEOAgent auf die Inhalte Ihrer Vorlage zugreifen kann. Fragen Sie beispielsweise: „Gib die Gliederung meiner Vorlage wieder und zitiere den ersten Satz des letzten Abschnitts.“ Vergleichen Sie die Antwort mit Ihrem Dokument. Wenn Angaben fehlen oder nicht stimmen, sollten Sie sich nicht auf eine vollständige Berücksichtigung der Vorlage verlassen. Auch eine richtige Stichprobe garantiert keine vollständige Lektüre.
+
+Insbesondere bei gescannten, umfangreichen oder komplex gestalteten Dokumenten können Teile des Inhalts unberücksichtigt bleiben. Stellen Sie wichtige Abschnitte bei Bedarf direkt als Text im Gespräch bereit. Meldet THEOAgent eine Datei als leer oder beschädigt, obwohl Sie sie öffnen können, können Sie den benötigten Text ebenfalls direkt einfügen.
 
 Eine hochgeladene Vorlage ist keine Garantie dafür, dass THEOAgent sie vollständig erfasst oder bei späteren Antworten zuverlässig berücksichtigt. Stellen Sie wichtige Vorlagen in einem neuen Gespräch bei Bedarf erneut bereit.
 
@@ -76,11 +79,13 @@ Sie haben bereits eine Wort-Gottes-Feier gestaltet, deren Aufbau und Sprache sic
 
 | Arbeitsschritt | Beispiel für einen Auftrag |
 |---|---|
-| 1. Vorlage erschließen | Analysiere die hochgeladene Wort-Gottes-Feier. Gib ihren Aufbau wieder und unterscheide feste Bestandteile von anlassbezogenen Texten. Erstelle noch keinen neuen Entwurf. |
-| 2. Rahmen klären | Wir bereiten eine Wort-Gottes-Feier für [Datum] in der Diözese Rottenburg-Stuttgart vor. Ermittle die vorgesehenen Lesungen und die maßgebliche Feierordnung anhand geeigneter Quellen. |
-| 3. Ablauf entwickeln | Entwickle auf Grundlage meiner Vorlage einen Ablauf für diese Feier. Berücksichtige die geltenden liturgischen Vorgaben und kennzeichne notwendige Abweichungen von meiner Vorlage. |
+| 1. Vorlage erschließen | Analysiere die hochgeladene Wort-Gottes-Feier. Gib ihren Aufbau wieder und unterscheide feste Bestandteile von anlassbezogenen Texten. Weise auf möglicherweise liturgisch problematische Bestandteile hin. Erstelle noch keinen neuen Entwurf. |
+| 2. Rahmen klären | Wir bereiten eine Wort-Gottes-Feier für [Datum] in der Diözese Rottenburg-Stuttgart vor. Nenne den liturgischen Anlass, das Lesejahr, die vorgesehenen Lesungen mit Bibelstellen und die maßgebliche Feierordnung. Gib deine Quellen an. |
+| 3. Ablauf entwickeln | Entwickle auf Grundlage meiner Vorlage einen Ablauf für diese Feier. Berücksichtige die geltenden liturgischen Vorgaben sowie die Personen, die die Feier leiten und mitwirken. Kennzeichne notwendige Abweichungen von meiner Vorlage. |
 | 4. Texte erarbeiten | Formuliere eine kurze Einführung und vier Fürbitten, die zu den Lesungen und unserer Gemeinde passen. Orientiere dich sprachlich an meiner Vorlage. |
 | 5. Ergebnis prüfen | Prüfe den gesamten Entwurf auf Vollständigkeit, Übereinstimmung mit den vorgesehenen Lesungen und der Feierordnung sowie auf die Zuständigkeiten der Mitwirkenden. Benenne offene Fragen und belege normative Aussagen. |
+
+Gleichen Sie die vorgeschlagenen Lesungen mit dem Direktorium Ihrer Diözese ab, bevor Sie weiterarbeiten. Wenn Sie die Lesungen bereits kennen, können Sie diese THEOAgent direkt vorgeben. Für die Vorbereitung der Auslegung können Sie wie im Beispiel zur Predigtvorbereitung in Abschnitt 2 vorgehen.
 
 Prüfen Sie zunächst die vorgeschlagenen Grundlagen und den Ablauf, bevor Sie die einzelnen Texte ausarbeiten lassen. So können Sie frühzeitig korrigieren, wenn THEOAgent Ihre Vorlage falsch verstanden oder eine unzutreffende liturgische Grundlage gewählt hat.
 
@@ -96,7 +101,7 @@ THEOAgent kann Hinweise zur Recherche anzeigen. Je nach Umgebung können diese u
 |---|---|
 | Kein Quelltextabruf nachgewiesen | Ein Abruf für diese Antwort ist nicht belegt. Bei einem eigenen Entwurf kann das angemessen sein; bei einer verlangten Originalprüfung sollten Sie nachfragen. |
 | Suchergebnisse übermittelt, kein Quelltextabruf nachgewiesen | Es wurden Hinweise auf Quellen gefunden. Das belegt keine Lektüre der relevanten Originalstelle. |
-| Recherche oder Abruf versucht, keine Textlieferung nachgewiesen | Es wurde recherchiert, aber der erfolgreiche Abruf des Textes ist nicht belegt. Behandeln Sie die darauf gestützte Aussage als ungeprüft. |
+| Recherche oder Abruf versucht, kein Abruf des Textes nachgewiesen | Es wurde recherchiert, aber der erfolgreiche Abruf des Textes ist nicht belegt. Behandeln Sie die darauf gestützte Aussage als ungeprüft. |
 | Text aus einem Dokument oder einer Webseite übermittelt | Ein Quelltext wurde bereitgestellt. Ob die richtige Textstelle verwendet und korrekt ausgelegt wurde, ist damit nicht entschieden. |
 
 Eine Liste gefundener oder abgerufener Quellen ersetzt keine Zuordnung einzelner Aussagen zu konkreten Belegen. Auch ein Hinweis auf eine abgeschlossene Recherche ist kein fachliches Prüfsiegel.
@@ -121,7 +126,7 @@ Kann THEOAgent eine ausdrücklich als einzige Grundlage verlangte Quelle nicht h
 
 ## 6. Besondere Sorgfalt bei Kirchenrecht und Liturgie
 
-THEOAgent kann eine falsche oder inzwischen geänderte Rechtsnorm nennen, ein unzutreffendes Dokument heranziehen oder aus einer richtigen Textstelle eine falsche Schlussfolgerung ziehen. Nutzen Sie ihn bei Rechtsfragen zunächst zur Orientierung und zum Auffinden der maßgeblichen Normen. Wenn der Abruf des Normtexts nicht nachgewiesen ist und Ihnen der Originaltext nicht anderweitig vorliegt, behandeln Sie genannte Canones als ungeprüft.
+Bei kirchenrechtlichen Fragen ist besondere Vorsicht geboten. In der bisherigen Erprobung hat THEOAgent auch falsche oder veraltete Rechtsnormen genannt. Er kann ein unzutreffendes Dokument heranziehen oder aus einer richtigen Textstelle eine falsche Schlussfolgerung ziehen. Nutzen Sie ihn bei Rechtsfragen zunächst zur Orientierung und zum Auffinden der maßgeblichen Normen. Verlassen Sie sich nicht allein auf die angegebenen Canones. Prüfen Sie die maßgebliche Rechtsnorm selbst im geltenden Originaltext. Das gilt auch dann, wenn THEOAgent eine erfolgreiche Recherche meldet.
 
 Prüfen Sie vor der Übernahme einer rechtlich erheblichen Aussage:
 
@@ -138,7 +143,7 @@ Auch bei Gottesdienstvorbereitungen sind die vorgesehenen Lesungen, die maßgebl
 
 ## 7. Vertraulichkeit, Datenschutz und Nutzungsrechte
 
-Für die Arbeit mit THEOAgent gelten die Datenschutzbestimmungen und Nutzungsrichtlinien der DRS:KI. Klären Sie vor der Eingabe oder dem Hochladen, welche Daten und Dokumente Sie dort verarbeiten dürfen.
+Für die Arbeit mit THEOAgent gelten die Datenschutzbestimmungen und Nutzungsrichtlinien der DRS:KI. Klären Sie vor der Eingabe oder dem Hochladen, welche Daten und Dokumente Sie dort verarbeiten dürfen. Mit dem Absenden oder Hochladen können Ihre Angaben bereits verarbeitet werden. Ein späterer Hinweis im Chat macht dies nicht rückgängig.
 
 - Geben Sie keine identifizierbaren vertraulichen Seelsorgefälle, Beichtinhalte oder Zugangsdaten ein. Verwenden Sie bei sensiblen Situationen erfundene oder tatsächlich anonymisierte Beispiele im zulässigen Rahmen. Das bloße Weglassen eines Namens genügt nicht immer: Auch Lebensereignisse, Wohnort oder Familienverhältnisse können eine Person erkennbar machen.
 - Laden Sie eigene Vorlagen, geschützte Fachwerke, interne oder private Dokumente nur hoch, wenn die dafür erforderlichen Verarbeitungs- und Nutzungsrechte geklärt sind. Dass Ihnen ein Dokument vorliegt, bedeutet nicht automatisch, dass Sie es mit einer KI verarbeiten dürfen.
