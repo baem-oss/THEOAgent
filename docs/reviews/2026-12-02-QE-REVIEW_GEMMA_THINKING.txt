@@ -1,0 +1,211 @@
+THEOAgent – Unabhängiges QE-Review zur Gemma-Thinking-Erprobung
+2. Dez. 2026 · @BäM
+1. Gesamtbewertung
+Die Evidenz trägt weder die SE-Empfehlung „Thinking OFF als Standard“ noch eine Festlegung auf Thinking ON. Vier Einzelläufe gegen eine nicht zeitgleiche Vergleichsbasis können einen Effekt dieser Größe weder belegen noch ausschließen.
+Die SE-Schlussfolgerung hat zwei tragende Schwächen. Erstens misst sie Thinking an einem absoluten Maßstab (kein PASS), den auch die Vergleichskonfiguration in allen vier Fällen verfehlt. Zweitens setzt sie eine relative Laufzeitsteigerung (+132 %) als entscheidend, obwohl alle ON-Läufe deutlich innerhalb der projektinternen Toleranz für komplexe Aufträge (120 s Pipe) liegen.
+Umgekehrt ist auch der Übergang FAIL → PARTIAL kein belastbarer Qualitätsnachweis: Dieselbe OFF-Konfiguration hat R02 und R03 in AP7 bereits in der Erstantwort mit PARTIAL beantwortet. Die Streuung zwischen Läufen ist mindestens so groß wie der beobachtete Unterschied.
+Belastbar und entscheidungsrelevant sind drei Befunde: Thinking ON folgte der Systemprompt-Regel „Zuerst recherchieren“ häufiger (3/4 gegenüber historisch 3/9 OFF-Erstantworten), verursachte keine leere Antwort (OFF historisch 2/8 Erstantworten bei R01–R03) und kostet praktisch kein Geld (ca. 0,34 USD je Mio. Output-Tokens). Ob daraus eine bessere fachliche Qualität folgt, ist ungeprüft.
+QE-Empfehlung: Entscheidung noch nicht abschließend treffen. Mit einem gezielten Zusatztest mit höchstens 19 Modellantworten (Abschnitt 6) lässt sich die Frage innerhalb eines Arbeitstags klären. Muss vorher eine Standardkonfiguration festgelegt werden, ist Thinking ON nach Projektprinzip „Quellenwahrheit vor Komfort“ die etwas besser begründete Arbeitshypothese; OFF bleibt vertretbar. Beides ist reversibel.
+2. Prüfgrundlage und Evidenzklassen
+Geprüft wurden Branch dev-v2-core-0.4.5 (HEAD 2f5e282) und Branch Praxiserprobung (HEAD ba97ca7), nur lesend. Die vollständigen Thinking-Antworten und Diagnoseblöcke lagen nicht vor; alle ON-Bewertungen sind deshalb übernommen, nicht geprüft.
+Kennzeichnung im Bericht: [V] = im Repository oder rechnerisch selbst verifiziert · [SE] = SE-/PO-Angabe übernommen · [H] = eigene Hypothese.
+2.1 Verifizierte Daten
+Prüfpunkt
+Ergebnis
+Quelle
+„Bisher“-Werte R01–R04
+Identisch mit AP8.2 S1 (13 323 / 20 278 / 23 463 / 7 301 ms; Bewertungen PARTIAL/FAIL/FAIL/FAIL) [V]
+AP8_2_SAMMLUNGSBESCHREIBUNG_ABSCHLUSS
+Rechercheaktivierung bisher 1/4, Skills 1/4, lokale Originale 0/4
+Korrekt; nur R01 S1 mit 4 Tools (2 Skills, 2 Websuchen) [V]
+ebd.
+Mittelwerte 16,09 s / 37,25 s, +131,5 %
+Rechnerisch korrekt [V]
+eigene Rechnung
+R03 S1 OFF (Can. 1388)
+Als schwerer Fehler disponiert [V]
+QE-Disposition AB-02
+R04-Orakel
+Kein unabhängiger Holdout; Orakel vor Wiederverwendung um can. 1078 §1 und 1126 zu prüfen [V]
+QE-Disposition AB-06
+Sammlungsbeschreibung
+In AP8.2 geändert (5 510 Zeichen), Rückbau am 01.12. genehmigt, Umsetzung ausstehend [V]
+ebd., PO-PRIORITAET_G03
+Reasoning im Core
+Core sendet nur max_tokens 4096, keinen Reasoning-Parameter; Reasoning wird nicht in Antwort oder Folgerunden übernommen [V]
+sourceguard_v2_core.py
+Gemeinsames Tokenbudget
+Completion-Tokens enthalten Reasoning (1 657 − 643 = 1 014 Antworttokens ≈ OFF 1 040) [V]
+Smoke-Test-Zahlen
+Kosten
+≈ 0,34 USD je Mio. Output-Tokens bei OFF und ON gleich [V]
+API-Vergleich
+2.2 Historische OFF-Erstantworten zu denselben Fällen
+AP7 enthält weitere Erstantworten zu R01–R03 unter Gemma ohne Thinking (Prompt v0.5.1, sieben Skills). Sie sind nicht konfigurationsgleich, zeigen aber die Streubreite [V].
+Fall
+AP7
+AP8.2 S1
+Thinking ON [SE]
+R01
+R1 FAIL (leer) · R2 PARTIAL · R3 FAIL (leer)
+PARTIAL
+PARTIAL
+R02
+PARTIAL, 0 Tools
+FAIL, 0 Tools
+FAIL, 0 Tools
+R03
+PARTIAL, 5 Tools (2 Skills, 3 Websuchen)
+FAIL, 0 Tools, schwerer Fehler
+PARTIAL, 3 Tools, 2 Originale
+R04
+–
+FAIL, 0 Tools
+PARTIAL, 1 Tool
+OFF gesamt: 4 PARTIAL, 4 FAIL in 8 Erstantworten zu R01–R03, davon 2 FAIL technisch leer. ON: 2 PARTIAL, 1 FAIL in 3 Erstantworten zu denselben Fällen.
+3. Findings
+Vier Findings sind entscheidungsrelevant (hoch): Sie betreffen die Versuchsanlage und den Bewertungsmaßstab, nicht das Modell.
+ID
+Befund
+Evidenz
+Relevanz
+QE-T01
+Kein Einvariablenvergleich: Neben Thinking unterscheiden sich Provider (CoreWeave gepinnt vs. historisch unverifiziert), Sammlungsbeschreibung (AP8.2 geändert, Rückbau seither möglich), Installationsstand und Zeitpunkt.
+[V] AB-03/AB-04, Konfigurationsangaben; Anteil je Faktor [H]
+hoch – weder Qualitäts- noch Laufzeitunterschied ist Thinking zuordenbar
+QE-T02
+Ein Lauf je Fall; die Streuung ist größer als der Effekt. Bei einer OFF-Quote von 4/8 PARTIAL ist ≥ 3/4 PARTIAL mit rund 31 % Wahrscheinlichkeit auch ohne Thinking zu erwarten. Die Vergleichsläufe R02/R03 sind zudem die jeweils schwächeren historischen OFF-Läufe (Regression zur Mitte).
+[V] AP7-Laufprotokolle, eigene Rechnung
+hoch – FAIL → PARTIAL ist kein Wirksamkeitsnachweis
+QE-T03
+Asymmetrischer Entscheidungsmaßstab: „Weiterhin kein PASS“ trifft OFF ebenso; nach drei fachlichen Schritten blieben in AP8.2 alle vier OFF-Fälle PARTIAL. Der OFF-Mittelwert wird durch eine schnelle Fehlantwort (R04, 7,3 s) gedrückt – der AP7-Bericht warnt selbst vor diesem Effekt.
+[V] AP8.2-Tabelle, AP7 §3.3
+hoch – SE-Schluss folgt nicht aus den Daten
+QE-T04
+Feineres Bewertungsinstrument vorhanden, aber nicht genutzt: Der Korpus definiert je R-Fall drei Belegpunkte und „falsche entscheidungsrelevante Norm“ als schweren Fehler. Ob ON-R03 den schweren Fehler aus OFF-R03 (Can. 1388) vermeidet, ist nicht dokumentiert.
+[V] Korpus v1.0 Z. 47–49, 70; AB-02
+hoch – wichtigste offene Qualitätsfrage
+QE-T05
+Positives Signal: Rechercheaktivierung 3/4 entspricht der Systemprompt-Regel §3 („Zuerst recherchieren“) für Normfragen. Lokale Originalabrufe aber nur 1/4 – die eigentliche Prompt-Anforderung bleibt überwiegend unerfüllt.
+[SE] Diagnosen; [V] Prompt v0.5.2 Z. 30–37
+mittel – Verbesserung der Methode, nicht der Belegqualität
+QE-T06
+Skill-Nutzung 0/4: Alle drei historischen OFF-Rechercheläufe riefen Skills ab; ON recherchiert ohne Skills. Der Navigationsskill cic-rechercheindex deckt genau die geprüften Canones ab und blieb ungenutzt.
+[V] AP7-Traces, SKILL.md; Zusammenhang mit geringer Originalquote [H]
+mittel – mögliche Ursache von QE-T05, n zu klein
+QE-T07
+Keine leere Antwort unter ON (0/4); OFF historisch 2/8 Erstantworten zu R01–R03 plus zwei leere Antworten in R02 S2.
+[V] AP7/AP8.2; Ursache [H]
+mittel – relevant für Q-01, billig messbar
+QE-T08
+Laufzeitzuwachs teils nicht durch Reasoning erklärt: Smoke-Test OFF ≈ 105, ON ≈ 70 Tokens/s. Ein Provider- oder Latenzeffekt ist wahrscheinlich.
+[V] Rechnung; Ursache [H]
+mittel – 132 % ist kein reiner Thinking-Preis
+QE-T09
+Tokenbudget: Für die vier Tests unkritisch (Antworten ≈ 1 000 Tokens, Reasoning ≤ 1 927 über 3 Aufrufe). Für lange Ausgaben (Predigt, Feier) ungetestet. Reasoning je Aufruf nicht berichtet; Core verwirft Reasoning zwischen Werkzeugrunden.
+[V] Core Z. 503–507, 562; [SE] Summen
+mittel – Risiko für Langformen
+QE-T10
+Provider-Bindung: Das Preset legt CoreWeave fest. Nach Disposition AP8.2 ist eine Betreiberprüfung vor externer Übermittlung erforderlich (DAT-01/SP-01); möglicher Verlust von Provider-Fallbacks.
+[V] Disposition §Status; Fallback [H]
+mittel – Voraussetzung, unabhängig von ON/OFF
+QE-T11
+Bewertung nicht verblindet; SE kannte die Bedingung. R04-Orakel noch nicht finalisiert.
+[SE]/[V] AB-06
+niedrig–mittel
+QE-T12
+Smoke-Test: ein freier Lauf ohne Raster; „kein wesentlicher Gewinn“ nicht prüfbar. +14 s wären für Klasse „einfach“ (Toleranz 20 s) relevanter als für komplexe Aufträge.
+[SE]; Toleranzen [V] Korpus Z. 96
+niedrig
+4. Kritische Prüfung der SE-Empfehlung
+Die SE-Beobachtungen sind korrekt wiedergegeben, die Empfehlung folgt aber nicht aus ihnen. „Erhöht möglicherweise die Recherchebereitschaft, führt nicht zuverlässig zu vollständiger Quellenprüfung“ ist eine zutreffende, vorsichtige Beschreibung. Der Schritt zu „nicht gerechtfertigt, daher OFF“ beruht auf QE-T03 und ignoriert QE-T01/T02.
+4.1 Zeit bis zum gleichen Qualitätsniveau (Frage 14)
+Der faire Laufzeitvergleich ist nicht Erstantwort gegen Erstantwort, sondern die Zeit bis zum ersten PARTIAL. Grundlage sind die AP8.2-Dialoge [V] und die ON-Erstantworten [SE].
+Fall
+OFF bis PARTIAL (Pipe)
+Nutzer-Nachsteuerungen OFF
+ON Erstantwort
+Differenz ON − OFF
+R01
+13,3 s
+0
+25,1 s PARTIAL
++11,8 s
+R02
+34,0 s
+2 + 1 technischer Retry
+47,9 s FAIL
+ON nicht erreicht
+R03
+54,2 s
+1
+43,1 s PARTIAL
+−11,1 s
+R04
+27,4 s
+1
+33,0 s PARTIAL
++5,6 s
+Auf gleichem Bewertungsniveau verschwindet der Laufzeitnachteil weitgehend. Nicht enthalten ist die Nutzerzeit für jede Nachsteuerung (Lesen, Fehler erkennen, Folgeprompt formulieren) – realistisch eine bis mehrere Minuten. Gewichtiger: Die OFF-Nachsteuerung setzt voraus, dass der Nutzer den Fehler erkennt; den falschen Can. 1388 in R03 erkennt ein Nicht-Kanonist nicht. Vorbehalt: PARTIAL ist eine grobe Klasse; ON-PARTIAL und OFF-S2-PARTIAL müssen nicht gleichwertig sein (QE-T04).
+4.2 Antworten auf die Review-Fragen A–D
+A. Aussagekraft
+1.  Gedeckt? Nein. Die Daten tragen „kein nachgewiesener Nutzen“, nicht „nachgewiesener Nichtnutzen“ (QE-T01–T03).
+2.  FAIL → PARTIAL gewürdigt? Vom SE zu gering gewichtet, vom PO tendenziell überschätzt. Es ist ein Signal, kein Nachweis (QE-T02).
+3.  Dreistufige Skala zu grob? Ja. Bei vier Fällen und drei Stufen ist praktisch jeder Unterschied Rauschen. Das vorhandene Belegpunkt-Raster (0–3 je Fall) plus Schweregrad-Flag genügt; ein neues Raster ist nicht nötig.
+4.  Dimensionen getrennt? Nein. Für Thinking braucht es mindestens: Richtigkeit der Kernaussage, schwerer Fehler ja/nein, Belegpunkte inhaltlich und mit Originalbeleg, unbelegte Prüfbehauptung ja/nein, Methode (Recherche/Original/Skill), Laufzeit.
+B. Wirkung von Reasoning
+5.  Positive Effekte: belegt nur methodisch – häufigere Rechercheaktivierung und ein Originalabruf in R03 (QE-T05), keine leeren Antworten (QE-T07). Fachlich ungeprüft.
+6.  Negative Effekte außer Laufzeit: Skill-Nichtnutzung (QE-T06); R02 mit 47,9 s längstem Lauf ohne jede Recherche und FAIL [H: Reasoning ersetzt Recherche statt sie auszulösen]; Provider-Bindung (QE-T10). Zu prüfen: überzeugender formulierte, aber unbelegte Prüfbehauptungen.
+7.  Nutzen bei anspruchsvolleren Aufgaben? Plausibel [H] bei mehrstufiger Werkzeugplanung, etwa L03 (Kalender → Lesungen → Feier), wo OFF in AP7 wiederholt scheiterte. Der Testkorpus erfasst das nicht; ebenso wenig mögliche Nachteile bei Langformen (QE-T09).
+8.  Fehlende Skill-Nutzung relevant? Als Beobachtung ja, als Befund noch nicht (n = 1 Differenz). Skills sind laut Prompt kein Pflichtschritt; relevant wird es, wenn Skill-Nutzung und Originalabruf zusammenhängen.
+C. Technische Einflussfaktoren
+9.  Gemeinsames 4096er-Budget: In diesen Tests keine systematische Begrenzung erkennbar – Gemma kennt das Limit nicht und kürzt nicht vorsorglich [H, gängiges Verhalten]. Risiko besteht bei Langformen: rund 1 500 Reasoning- plus 2 500 Antworttokens erreichen das Limit (finish_reason=length oder leere Antwort). Prüfbar über die vorhandenen Diagnosefelder je Aufruf.
+10.  Modell-/Providerspezifika: Effektive Reasoning-Stufe ohne explizites effort ist Preset-/Provider-Default und nicht dokumentiert [V Core, H Default]. Core verwirft Reasoning zwischen Werkzeugrunden; jede Runde reasoned neu [V]. Provider auf OpenRouter können sich in Quantisierung, Chat-Template und Tool-Call-Parsing unterscheiden [H]; der Core enthält bereits eine Sonderbehandlung serialisierter Gemma-Tool-Calls [V].
+11.  Vergleichbarkeit: siehe QE-T01, T02, T08, T11.
+D. Wirtschaftlichkeit
+12.  21 s entscheidend? Nein. Alle ON-Läufe liegen bei 21–40 % der Pipe-Toleranz für komplexe Aufträge (120 s). Für einfache Aufträge (20 s) ist es zu prüfen.
+13.  Aufwand vs. vermiedene Fehler: Geldkosten ≈ 0,0003–0,0007 USD je Auftrag für Reasoning (1 000–1 900 Tokens) [V Rechnung] – vernachlässigbar. Ein vermiedener schwerer Normfehler wiegt im Projekt P0. Ob ON solche Fehler vermeidet, ist offen (QE-T04).
+14.  Gesamtzeit statt Erstantwort? Ja, siehe 4.1.
+5. Empfehlung zur Modellkonfiguration
+Frage 15 – Konfiguration: Gemma 4 31B IT bleibt gesetzt. Thinking ON ist die vorläufig bevorzugte Einstellung, unter zwei Bedingungen: Der Provider des Presets ist betreiberseitig freigegeben (QE-T10), und der Testplan in Abschnitt 6 zeigt keine Verschlechterung. Alle übrigen Einstellungen bleiben unverändert, auch MAX_OUTPUT_TOKENS = 4096.
+Begründung: Die Mehrkosten sind gering und liegen innerhalb der Toleranzen. Das beobachtete Signal zeigt in die Richtung des P0-Risikos des Projekts (Quellenwahrheit). Die Entscheidung ist jederzeit ohne Eingriff in THEOAgent umkehrbar.
+Die Preset-Konfiguration ist vollständig zu dokumentieren: Provider, Reasoning-Einstellung, Fallback-Verhalten. Sonst ist kein Lauf reproduzierbar.
+Nicht empfohlen:
+• Zwei Modelleinträge (Standard und „gründlich“): verlagert die Wahl auf den Fachanwender, widerspricht KISS und würde die Praxiserprobung schwerer auswertbar machen.
+• Budgeterhöhung jetzt: kein Beleg für Bedarf. Erst bei finish_reason=length in Test T-C als PO-Konfigurationsentscheidung.
+• Effort-Stufe variieren: vergrößert den Versuchsraum ohne Anlass.
+Frage 16 – Abschließende Entscheidung vertretbar? Nein, nicht als begründete Festlegung. Vertretbar ist eine ausdrücklich vorläufige Einstellung, weil sie reversibel ist. Kann der Provider nicht rechtzeitig freigegeben werden oder ist kein Test möglich, bleibt OFF ein vertretbarer Standard. Die SE-Begründung dafür ist allerdings zu korrigieren: „kein Nutzen nachgewiesen“, nicht „Nutzen rechtfertigt Laufzeit nicht“.
+6. Minimaler ergänzender Testplan (Frage 17)
+Vier Bausteine mit 11 neuen und 4 fortgesetzten Dialogen sowie höchstens 19 Modellantworten klären die offenen Punkte; keine Testreihe wird vollständig wiederholt. Auch danach gibt es keinen statistischen Nachweis – der Plan sichert eine reversible Entscheidung mit vorab festgelegter Regel ab.
+Baustein
+Inhalt
+Umfang
+Klärt
+T-0 Auswertung vorhandener Daten
+ON-Antworten R01–R04 nach Belegpunkten (0–3 inhaltlich, 0–3 Originalbeleg) und Schweregrad bewerten, insbesondere die Canon-Angabe in R03. Reasoning-, Completion-Tokens, finish_reason und ms je Modellaufruf aus den Diagnosen auslesen. Preset-JSON dokumentieren.
+0 Läufe
+QE-T04, T09, Frage 10
+T-A Dialogfortsetzung ON
+Die vorhandenen ON-Dialoge R02–R04 (und R01, falls die AP8.2-Folgeprompts archiviert sind) mit den identischen AP8.2-Prompts S2 und S3 fortsetzen. Vergleich mit dem OFF-Endstand (alle PARTIAL nach S3).
+4 Dialoge, ≤ 8 Antworten
+größter Erkenntnisgewinn: erreicht ON mit Nachsteuerung, was OFF nicht erreichte?
+T-B Zeitgleiche Kontrolle
+R01–R04 je 1× OFF und 1× ON, am selben Tag, gleicher Provider, gleiches Preset, nur Thinking umgeschaltet, identische Installation. Bewertung verblindet: Antworten ohne Diagnoseblock in zufälliger Reihenfolge an den PO.
+8 Läufe
+QE-T01, T02, T08, T11
+T-C Langform und Mehrschritt
+L03 (Wort-Gottes-Feier 13.12.2026 mit Direktorium; OFF in AP7 zweimal FAIL) und ein quellengebundener Predigtentwurf (P03), je 1× ON, Vergleich mit AP7-Archiv. Dazu ein einfacher Auftrag (Klasse „einfach“) zur Laufzeit.
+3 Läufe
+Fragen 7, 8, 9, 12
+Entscheidungsregel, vor Testbeginn durch den PO festzulegen:
+1.  ON wird Standard, wenn in T-B keine zusätzlichen schweren Fehler oder unbelegten Prüfbehauptungen auftreten, die Belegpunkt-Summe ON ≥ OFF ist und T-A in mindestens zwei von vier Fällen einen besseren Endstand als AP8.2-OFF erreicht (höhere Belegpunkte oder PASS).
+2.  OFF bleibt Standard, wenn ON in T-B mehr schwere Fehler zeigt oder in T-C abbricht (length, leere Antwort) bzw. die Langform erkennbar schlechter wird.
+3.  Bei fachlichem Gleichstand gilt OFF (KISS, schneller).
+4.  Unabhängig davon: Laufzeiten innerhalb der Q-09-Toleranzen und Provider freigegeben.
+Nicht empfohlen: weitere Smoke-Tests ohne Raster, Wiederholung der AP7-Serie, Variation der Reasoning-Stufe.
+7. Grenzen dieses Reviews
+• Keine eigenen Modell- oder OpenWebUI-Aufrufe; die vollständigen Thinking-Antworten lagen nicht vor. Alle ON-Bewertungen sind übernommen [SE].
+• Keine eigene Originalprüfung der Canones; fachliche Bewertungen stützen sich auf das archivierte Orakel und die Dispositionen.
+• AP7-Vergleichswerte stammen aus abweichender Konfiguration (Prompt v0.5.1, sieben Skills) und dienen nur zur Einschätzung der Streuung.
+• Aussagen zu Provider-Defaults, Quantisierung und Fallback-Verhalten sind Hypothesen; sie sind über das Preset-JSON prüfbar (T-0).
+• Repository nur lesend über einen öffentlichen Klon geprüft (Branches dev-v2-core-0.4.5 und Praxiserprobung); keine Schreiboperationen, keine Implementierung, keine Produktfreigabe.
