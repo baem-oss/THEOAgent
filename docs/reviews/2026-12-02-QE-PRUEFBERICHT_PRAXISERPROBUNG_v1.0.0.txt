@@ -1,0 +1,223 @@
+QE-Reviewbericht – THEOAgent Leitfaden Praxiserprobung v1.0.0
+2. Dez. 2026 · @BäM
+Gesamtbewertung und Freigabeempfehlung
+Empfehlung: redaktionelle Freigabe nach Umsetzung von vier notwendigen Änderungen (P-01 bis P-04). Der Leitfaden erfüllt die PO-Vorgaben: Er gibt keine Aufgaben, Mindestzahlen oder Testabläufe vor, fragt positive wie negative Erfahrungen ab und behandelt die Teilnehmenden als Evaluationspartner. Er ist mit 139 Zeilen kompakt und ohne technische Vorkenntnisse verständlich. Es gibt keinen Critical-Befund, einen Major-Befund (Datenschutz bei der Rückmeldung) und drei notwendige Minor-Befunde. Die übrigen Punkte sind optional.
+Die Freigabe des Textes ist nicht die Freigabe der Erprobung. Vor Beginn müssen die organisatorischen Voraussetzungen erfüllt sein, insbesondere Rückmeldekanal, Verfügbarkeit von THEOAgent in DRS:KI (AP9/AP10), Anzeige der Diagnose im Zielsystem und Klärung der zulässigen Daten (G-03).
+Verifizierte Prüfgrundlagen
+Grundlage
+Stand
+Prüfergebnis
+Prüfgegenstand
+docs/user-guide/THEOAgent_Leitfaden_Praxiserprobung_v1.0.0.md, Commit 3ffbb24
+gelesen; am Branch-HEAD f70ce01 unverändert (danach nur der Prüfauftrag ergänzt)
+Prüfauftrag
+docs/reviews/2026-12-02-QE-PRUEFAUFTRAG_PRAXISERPROBUNG_v1.0.0.md
+vollständig gelesen, Q1–Q8
+Fachanwender-Handreichung
+v1.0.2, PO-freigegeben (Commit 12b6a56, Disposition 9399561)
+Abschnitte 4, 5, 7 abgeglichen
+Arbeitsprogramm
+docs/drs-ki/AP9_AP12_ARBEITSPROGRAMM_2026-12-01.md
+AP9–AP11-Voraussetzungen abgeglichen
+Referenz Beispiel
+QE-Gutachten AP8.2, Abschlussbericht AP8.2 (Lauf T2-C)
+Kalenderfehler bestätigt
+Implementierung
+tools/local_dev/sourceguard_v2_core.py, Core v0.4.6
+Diagnoseausgabe, Inhalt der Diagnose, Valves geprüft
+Beispiel rechnerisch geprüft: Der 13.12.2026 ist der 3. Adventssonntag (Weihnachten 2026 fällt auf einen Freitag, 4. Advent = 20.12.), das Kirchenjahr ab 29.11.2026 hat Lesejahr B. In T2-C zitierte THEOAgent den Eintrag „2. ADVENTSSONNTAG“ des 6.12. als Beleg für den 13.12. Die Beobachtung im Beispiel ist damit sachlich korrekt.
+Bewertung je Prüfbereich
+Q1, Q2 und Q7 sind ohne notwendige Änderung erfüllt. Der Handlungsbedarf liegt bei Datenschutz (Q6), Problemdokumentation (Q3), Kennzeichnung des Beispiels (Q5) und den organisatorischen Angaben (Q8).
+Bereich
+Ergebnis
+Findings
+Q1 Explorative Erprobung
+erfüllt. Aufgabenwahl bleibt bei den Anwendern (Z. 16–18), kein Erfolgsdruck (Z. 24), positive und negative Erfahrungen (Z. 39, Abschnitt 6), offene Abschlussfragen (Abschnitt 7).
+P-09 (Observation)
+Q2 Verständlichkeit
+erfüllt. Kompakt, klare Sprache; Diagnose muss nur gesichert werden (Z. 68).
+P-08 (Observation)
+Q3 Problemdokumentation
+weitgehend erfüllt. Frage, Antwort, Beobachtung, Erwartung, Vorverlauf, Rückfragen, keine Reproduktionspflicht. Lücke: Fall ohne Antwort, Zeitpunkt.
+P-03, P-05, P-11
+Q4 Kopierfunktion und Diagnose
+erfüllt, mit Vorbehalt Zielsystem. Anleitung verständlich, Frage wird gesondert gesichert, unmittelbare Sicherung empfohlen (Z. 51).
+P-07 (Observation); Nachweis siehe Prüfgrenzen
+Q5 Vorlage und Beispiel
+weitgehend erfüllt. Vorlage sofort verwendbar; Beispiel als „keine Aufgabe“ gekennzeichnet. Lücke: Rekonstruktion der Antwort nicht gekennzeichnet.
+P-02, P-06, P-12
+Q6 Datenschutz
+teilweise erfüllt. Grundsatz vorhanden (Z. 22, 26, 72), aber Spannung zwischen „vollständig übernehmen“ und „nur Zulässiges übermitteln“ ungelöst.
+P-01 (Major)
+Q7 Abgrenzung zur Handreichung
+erfüllt. Keine Wiederholung der Nutzungsanleitung, Verweise statt Doppelungen.
+P-10 (Observation)
+Q8 Organisatorische Gebrauchstauglichkeit
+redaktionell lückenhaft. Nur der Rückmeldeweg ist als offen gekennzeichnet; Zugang, Zeitraum und Ansprechperson fehlen auch als Platzhalter.
+P-04
+Findings
+Zeilenangaben beziehen sich auf den Leitfaden in Commit 3ffbb24.
+ID
+Klasse
+Bereich
+Stelle
+Kurzbefund
+Änderung
+P-01
+Major
+Q6
+Z. 63, 72
+Vollständigkeit und Zulässigkeit der Weitergabe nicht in Einklang gebracht
+notwendig
+P-02
+Minor
+Q5
+Z. 95, 121
+Nachgestellte Antwort nicht als nachgestellt gekennzeichnet
+notwendig
+P-03
+Minor
+Q3
+Z. 70
+Unklar, was bei fehlender Antwort festzuhalten ist
+notwendig
+P-04
+Minor
+Q8
+Z. 74–76
+Keine Platzhalter für Zugang, Zeitraum, Ansprechperson
+notwendig
+P-05
+Minor
+Q3/Q5
+Z. 80
+Nur Datum, kein Zeitpunkt
+optional, empfohlen
+P-06
+Minor
+Q5
+Z. 90–91
+Vorlage ohne Feld für Vorverlauf und Grundlage der Einschätzung
+optional
+P-07
+Observation
+Q4
+Z. 61
+Wie die Frage kopiert wird, ist nicht gesagt
+optional
+P-08
+Observation
+Q2
+Z. 57, 109
+Zwei Begriffe für dieselben Informationen
+optional
+P-09
+Observation
+Q1
+Z. 20, Abschn. 4–5
+Leichte Lenkung auf Fehler und auf Beispiele der Handreichung
+optional
+P-10
+Observation
+Q7
+Z. 20, 26
+Verweis auf Handreichung ohne Version und Abschnitt
+optional
+P-11
+Observation
+Q3
+Z. 66
+Probleme mit hochgeladenen Dateien nicht berücksichtigt
+optional
+P-12
+Observation
+Q5
+Z. 113–115
+Beispiel zeigt nicht, worauf sich die Einschätzung stützt
+optional
+Notwendige Änderungen
+P-01 (Major, Q6) – Vollständig kopieren oder nur Zulässiges weitergeben? Z. 63 verlangt, die Antwort vollständig einzufügen; Z. 72 erlaubt nur zulässige Inhalte und bietet als Ausweg an, das Problem „ohne den vollständigen Gesprächsverlauf“ zu beschreiben. Was Anwender entfernen dürfen und welche Regel Vorrang hat, bleibt offen. Das ist in einer offenen Erprobung mit eigenem Arbeitsmaterial das höchste Risiko. Die mitkopierte Diagnose enthält laut Core v0.4.6 u. a. Dateinamen und Titel gelesener Dokumente, abgerufene URLs, Zielmodell und Werkzeugbestand; Suchbegriffe werden nicht protokolliert. Die Antwort selbst kann Inhalte hochgeladener Dokumente wiedergeben. Vorschlag für Z. 72:
+Übermitteln Sie nur Inhalte, deren Weitergabe zulässig ist. Das gilt auch für die mitkopierten technischen Informationen; sie können zum Beispiel Namen hochgeladener Dateien enthalten. Entfernen Sie vor dem Absenden Namen und andere Angaben, die Personen erkennbar machen, vertrauliche seelsorgliche Inhalte sowie längere Auszüge aus geschützten Texten, und markieren Sie die Stelle mit „[entfernt]“. Der Schutz dieser Angaben geht der Vollständigkeit vor. Wenn Sie unsicher sind, beschreiben Sie das Problem zunächst ohne die betreffenden Inhalte.
+P-02 (Minor, Q5) – Kennzeichnung des Beispiels. Z. 95 kennzeichnet das Beispiel als „keine Aufgabe“, Z. 121 als „verkürzt“. Nicht gesagt wird, dass Datum und Antworttext nachgestellt sind. Mit „Datum: 02.12.2026“ und „Antwort von THEOAgent:“ liest sich das Beispiel wie ein Originalprotokoll. Der zugrunde liegende Fehler ist dokumentiert (AP8.2, T2-C), der Wortlaut nicht. Vorschlag für Z. 95: „Das folgende Beispiel veranschaulicht eine Problemmeldung. Es ist an einen in der Entwicklung beobachteten Fehler angelehnt; Datum und Antwort sind nachgestellt und gekürzt. Es ist keine Aufgabe, die Sie während der Erprobung bearbeiten sollen.“ Z. 121 dann auf den Hinweis zur vollständigen Übernahme beschränken.
+P-03 (Minor, Q3) – Problem ohne Antwort oder Diagnose. Z. 70 sagt richtig „melden Sie das Problem trotzdem“, aber nicht, was dann zu sichern ist. Gerade bei Abbrüchen fehlen Antwort und Diagnose. Ergänzung: „Halten Sie dann Ihre Frage, Datum und ungefähre Uhrzeit sowie den Wortlaut einer eventuell angezeigten Meldung fest.“
+P-04 (Minor, Q8) – Platzhalter für organisatorische Angaben. Der Leitfaden ist das Dokument, das Teilnehmende in der Hand haben. Ihnen fehlt bisher jeder Hinweis, wo sie THEOAgent finden, wie lange die Erprobung dauert (Abschnitt 7 spricht vom „Ende der Erprobung“) und an wen sie sich wenden, etwa wenn versehentlich vertrauliche Angaben eingegeben wurden. Vorschlag: Z. 74–76 zu einem kurzen Abschnitt „Organisatorisches“ erweitern, ohne Inhalte vorwegzunehmen: Zugang zu THEOAgent in DRS:KI, Zeitraum, Ansprechperson, Rückmeldeweg – jeweils „wird Ihnen vor Beginn der Erprobung mitgeteilt“ bzw. als Platzhalter.
+Optionale Änderungen
+P-05 (Minor) – Zeitpunkt. Vorlage Z. 80: „Datum und ungefähre Uhrzeit:“. Die Diagnose von Core v0.4.6 enthält keinen Zeitstempel; die Uhrzeit erleichtert die Zuordnung zu Betreiberprotokollen und Konfigurationsständen.
+P-06 (Minor) – Vorlage an Abschnitt 4 angleichen. Z. 47 fragt nach der Quelle der eigenen Einschätzung, Z. 66 nach dem relevanten Vorverlauf; beides fehlt in der Vorlage. Unter „Gegebenenfalls“ ergänzen: „Worauf stützt sich meine Einschätzung?“ und „Vorherige Fragen und Antworten, falls für das Problem wichtig“.
+P-07 (Observation) – Frage kopieren. Z. 61 könnte „(markieren und kopieren)“ ergänzen. Eine zusätzliche Exportfunktion ist nicht nötig.
+P-08 (Observation) – Begriffe. Der Text spricht von „technischen Informationen“, das Beispiel von „Technische Diagnose“. Im Core erscheinen nach der Antwort immer Rechercheverlauf und Quellenstatus, die „Technische Diagnose (kein fachliches Prüfsiegel)“ nur bei eingeschalteter Diagnose. „Technische Informationen“ als Oberbegriff passt; den Platzhalter in Z. 111 so formulieren, dass alles nach der eigentlichen Antwort gemeint ist.
+P-09 (Observation) – Lenkung. Die Abschnitte 4 und 5 sind die längsten, das einzige Beispiel zeigt einen Fehler, und Z. 20 verweist auf die „zahlreichen Anregungen“ der Handreichung. Z. 24, 39 und Abschnitt 6 gleichen das aus. Optional in Z. 20: „Die Beispiele dort sind Anregungen, keine Aufgaben.“ Kein zweites Beispiel nötig.
+P-10 (Observation) – Verweise. Z. 20 und 26 benennen die Handreichung unterschiedlich und ohne Version. Vorschlag: „Fachanwender-Handreichung v1.0.2“ und in Z. 26 „(insbesondere Abschnitt 7)“. Außerhalb des Leitfadens: Das Arbeitsprogramm AP9–AP12 nennt für AP11 noch die Handreichung v1.0.1.
+P-11 (Observation) – Hochgeladene Dateien. Da die Dateiverarbeitung auf DRS:KI noch nicht nachgewiesen ist (Handreichung, Q3-02), wäre in Z. 66 hilfreich: „Betrifft das Problem eine hochgeladene Datei, nennen Sie Dateiformat und ungefähren Umfang.“
+P-12 (Observation) – Beispiel als Vorbild für Z. 47. Die Beobachtung im Beispiel könnte die Grundlage nennen, z. B. „laut Direktorium der Diözese“. So zeigt das Beispiel, was Z. 47 erbittet.
+Rückmeldeverfahren
+Die Vorlage ist für E-Mail, Ticketsystem und Formular gleichermaßen geeignet. Sie besteht aus wenigen beschrifteten Freitextfeldern, die sich in eine E-Mail einfügen oder eins zu eins auf Formular- und Ticketfelder übertragen lassen. Der offene Rückmeldeweg ist in Z. 76 sachgerecht als noch mitzuteilen gekennzeichnet; das ist kein redaktioneller Mangel.
+Für die Entscheidung des PO mit den Verantwortlichen der DRS ergeben sich aus dem Leitfaden fünf Anforderungen an jeden Kanal. Die Gewichtung bleibt dem PO überlassen.
+Anforderung
+Warum
+Prüffrage an den Kanal
+Lange Freitexte
+Antwort, technische Informationen und ggf. mehrere Gesprächsschritte werden vollständig eingefügt
+Werden lange Texte ohne Kürzung angenommen (Zeichenlimit eines Formular- oder Ticketfelds)?
+Formatierung bleibt erhalten
+Die Diagnose ist ein JSON-Block; Zeilenumbrüche und Zeichen müssen lesbar bleiben
+Bleibt eingefügter Text unverändert, oder wird er umformatiert?
+Datenschutz
+Rückmeldungen können trotz P-01 personenbezogene oder vertrauliche Reste enthalten
+Wer kann Rückmeldungen lesen, wo werden sie gespeichert, wann gelöscht?
+Nachvollziehbarkeit
+SE muss Meldungen zuordnen, nachfragen und den Bearbeitungsstand festhalten
+Gibt es eine Kennung je Meldung und eine Rückfragemöglichkeit?
+Geringer Aufwand
+Fachanwender sind Evaluationspartner, keine Tester
+Ist der Weg ohne Anmeldung an einem weiteren System und ohne Schulung nutzbar?
+Nicht empfohlen wird eine eigene Rückmeldeplattform oder eine zusätzliche Exportfunktion; Kopierfunktion und Vorlage reichen nach Aktenlage aus. Ob die Abschlusseinschätzung (Abschnitt 7) über denselben Weg erhoben wird, ist ebenfalls eine organisatorische Entscheidung.
+Organisatorische Voraussetzungen vor Erprobungsbeginn
+Diese Punkte sind keine redaktionellen Mängel des Leitfadens, müssen aber vor Beginn der Erprobung (AP11) erfüllt sein. Inhalte für die Platzhalter aus P-04 entstehen erst durch diese Entscheidungen.
+Nr.
+Voraussetzung
+Grundlage im Repository
+O-01
+Rückmeldekanal festgelegt (PO mit Verantwortlichen der DRS)
+Prüfauftrag, Abschnitt 3
+O-02
+THEOAgent in DRS:KI verfügbar: AP9 abgeschlossen, AP10 Integration und Zielsystemtests durchgeführt
+AP9–AP12: „SE hat keinen direkten Zugriff … AP9 noch nicht abgeschlossen“
+O-03
+Technische Informationen im Zielsystem sichtbar und kopierbar: Diagnose eingeschaltet (SHOW_DIAGNOSTICS, Standard im Core: aus) und Kopierfunktion in der DRS:KI-Version geprüft
+Core v0.4.6, Valves
+O-04
+Zulässige Daten für die Erprobung geklärt (G-03) und Betreiberfreigabe erteilt. Der Leitfaden lädt zur Arbeit mit eigenen Aufgaben und Texten ein (Z. 16, 22); der Core beschreibt sein Freigabeventil dagegen als „synthetic-only DEV profile … not general data clearance“
+AP9–AP12 zu AP11; Disposition AP8.2; Core-Valve SYNTHETIC_DEV_ENABLED
+O-05
+Zulässigkeit des Rückmeldewegs für die kopierten Inhalte geklärt (Empfänger, Speicherung, Löschung)
+folgt aus O-01 und O-04
+O-06
+Teilnehmende, Zeitraum, Ansprechperson und Form der Abschlusseinschätzung festgelegt
+AP11: „ausgewählte qualifizierte Fachanwender“
+O-07
+Fachanwender-Handreichung v1.0.2 wird zusammen mit dem Leitfaden ausgegeben; die Einsatzvorbehalte aus deren Review (Q1-02, Q3-02) sind in AP10 geklärt
+Disposition Handreichung v1.0.2
+O-04 ist für eine offene Erprobung mit echtem Arbeitsmaterial der entscheidende Punkt. Je nach Ergebnis sollte der Leitfaden in einem Satz sagen, welche Inhalte in der Erprobung verwendet werden dürfen. Diesen Satz kann QE nicht vorwegnehmen.
+Nicht verifizierte Aussagen und Prüfgrenzen
+Die Aussagen des Leitfadens zur Kopierfunktion beruhen auf der PO-Angabe und lokaler Erfahrung, nicht auf einem Nachweis im DRS:KI-Zielsystem.
+Aussage im Leitfaden
+Status
+Unter den Antworten gibt es ein Kopiersymbol (Z. 57)
+PO-Angabe; für die DRS:KI-Oberfläche nicht geprüft
+Das Kopiersymbol übernimmt die vollständige Antwort einschließlich technischer Informationen (Z. 57, 63)
+PO-Angabe aus bisherigen Tests; im Zielsystem abhängig von O-02 und O-03
+Die ursprüngliche Frage wird nicht mitkopiert (Z. 61)
+PO-Angabe; die gesonderte Sicherung der Frage ist in jedem Fall richtig
+Technische Informationen stehen am Ende der Antwort (Z. 63)
+im Core v0.4.6 bestätigt (Rechercheverlauf, Quellenstatus, optional Diagnose); im Zielsystem nicht geprüft
+Beispiel: 13.12.2026 ist der 3. Adventssonntag, Verwechslung mit dem Vorsonntag
+bestätigt (Kalenderrechnung; AP8.2, Lauf T2-C)
+Prüfgrenzen. Rein statische Prüfung des Repository-Stands. Kein Zugriff auf DRS:KI oder die lokale Instanz; die Kopierfunktion und die tatsächliche Größe der Diagnose wurden nicht praktisch geprüft. Die Angaben zum Inhalt der Diagnose stützen sich auf den Quelltext von Core v0.4.6, nicht auf eine Laufzeitausgabe. Rechtliche Datenschutzfragen (O-04, O-05) sind nicht Gegenstand dieses Reviews. Am Repository wurden keine Änderungen vorgenommen.
+Quellen im Repository (Branch dev-v2-core-0.4.5, HEAD f70ce01)
+• docs/user-guide/THEOAgent_Leitfaden_Praxiserprobung_v1.0.0.md (Commit 3ffbb24)
+• docs/reviews/2026-12-02-QE-PRUEFAUFTRAG_PRAXISERPROBUNG_v1.0.0.md
+• docs/user-guide/THEOAgent_Fachanwender_Handreichung_v1.0.2.md und SE-Disposition dazu
+• docs/drs-ki/AP9_AP12_ARBEITSPROGRAMM_2026-12-01.md
+• docs/reviews/2026-12-01-QE-GUTACHTEN_AP8_2_ABSCHLUSSBILANZ.md, docs/testing/AP8_2_SAMMLUNGSBESCHREIBUNG_ABSCHLUSS_2026-12-01.md (T2-C)
+• tools/local_dev/sourceguard_v2_core.py (Diagnoseausgabe, Lesemetadaten, Valves)
