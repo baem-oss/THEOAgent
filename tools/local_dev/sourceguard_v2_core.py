@@ -3,6 +3,8 @@ title: THEOAgent SourceGuard v2 – Core DEV
 version: 0.4.6
 description: Native Modellschleife mit Knowledge, Web, Freeze, Rechercheprovenienz und begrenzter Ressourcensteuerung; nur freigegebenes DEV-Testprofil.
 """
+# Aufbau: Werkzeugprüfung und Abrufnachweise, begrenzte Modellschleife,
+# abschnittsbezogene Arbeitsfassung und OpenWebUI-Anbindung.
 import asyncio
 import inspect
 import json
@@ -28,11 +30,14 @@ LIMITATION = ('Die Bearbeitung konnte technisch nicht vollständig abgeschlossen
               'Bitte wiederhole den Auftrag oder grenze den benötigten Teil ein.')
 
 
+# Transportfehler mit HTTP-Status für die Entscheidung über einen Wiederholungsversuch.
 class ProviderError(Exception):
     def __init__(self, status_code):
         self.status_code = status_code
 
 
+# Native Rückgaben können bereits als Dictionary oder als HTTP-Antwort vorliegen.
+# HTTP-Fehler werden vor der Auswertung des Antwortinhalts behandelt.
 def decode(raw):
     status = getattr(raw, 'status_code', 200)
     if isinstance(status, int) and status >= 400:
@@ -40,10 +45,13 @@ def decode(raw):
     return raw if isinstance(raw, dict) else json.loads(raw.body)
 
 
+# Einheitliche JSON-Serialisierung; nicht standardkonforme Zahlen werden abgelehnt.
 def pack(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False)
 
 
+# Bekannte Geheimnisse und typische API-Schlüssel rekursiv maskieren.
+# Dies ist keine allgemeine Erkennung personenbezogener oder vertraulicher Daten.
 def redact(value, secrets=()):
     if isinstance(value, str):
         for secret in secrets:
@@ -61,6 +69,7 @@ def prepare_tools(tools, *, allow_web=False, rejections=None):
     """Werkzeugschemata prüfen und optional feste Ablehnungsgründe erfassen."""
     schemas = {}
 
+    # Ablehnungsgründe nur bei ausdrücklich angeforderter Diagnose sammeln.
     def reject(name, reason):
         if rejections is not None:
             rejections[name] = reason
@@ -120,6 +129,7 @@ def tool_diagnostics(tools, *, allow_tools=False, allow_web=False):
             'accepted_names': list(accepted), 'rejected': rejected}
 
 
+# Modellargumente gegen das tatsächlich angebotene Schema und zusätzliche Grenzen prüfen.
 def validate_args(args, schema):
     params = schema['function']['parameters']
     if not isinstance(args, dict) or not set(args) <= set(params.get('properties', {})):
@@ -175,6 +185,7 @@ def read_metadata(name, args, obj, *, raw="", decoded=True):
     return info
 
 
+# Webabruf-Metadaten konservativ ableiten: Format, Textumfang und belegbare URL unterscheiden.
 def web_read_metadata(args, obj, *, raw="", decoded=True):
     # Das tatsächliche Rückgabeformat erfassen, ohne Inhalte zu protokollieren.
     format_name = ('plain_text' if not decoded else
@@ -234,6 +245,8 @@ def web_read_metadata(args, obj, *, raw="", decoded=True):
     return info
 
 
+# Lesbare Abrufübersicht aus bestätigten Werkzeugereignissen erstellen.
+# Unklare Rückgaben separat kennzeichnen; keine fachliche Belegprüfung behaupten.
 def web_provenance(trace):
     lines = []
     unverified = []
@@ -368,6 +381,7 @@ def source_status(trace):
     return SOURCE_STATUS_MARKER + status + ' Bereits vorliegende Texte sind hiervon nicht erfasst.'
 
 
+# Nur vorübergehende Netzwerkfehler, Ratenbegrenzungen und Serverfehler sind erneut versuchbar.
 def transient(exc):
     status = getattr(exc, 'status_code', None)
     return isinstance(exc, (TimeoutError, ConnectionError)) or status == 429 or (isinstance(status, int) and 500 <= status < 600)
@@ -409,6 +423,8 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
     eligible = {k: v for k, v in tools.items() if (allow_tools and k in NAMES) or (allow_web and k in WEB_NAMES)}
     schemas = prepare_tools(eligible, allow_web=allow_web)
     trace = {'version': '0.4.6', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
+    # Noch nicht beantwortete Werkzeugrückgaben, verwendete Aufruf-IDs und abgeschlossene
+    # Anfragen getrennt führen. Die Mengen gelten nur für diesen Antwortlauf.
     pending = []
     seen = set()
     settled = set()
@@ -416,6 +432,8 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
     final = False
     incomplete_reason = None
 
+    # Einheitlicher Abschluss mit Laufzeit, Status, gegebenenfalls früherem Abbruchgrund
+    # und Maskierung bekannter Geheimnisse im Antworttext.
     def finish(answer, status, reason):
         if incomplete_reason and incomplete_reason != reason:
             trace['prior_reason'] = incomplete_reason
@@ -426,6 +444,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
         # Konservative UTF-8-Byte-Grenze, keine exakte Tokenzählung oder Provider-Garantie.
         return len(pack([msgs, offered]).encode('utf-8')) <= input_bytes
 
+    # Bei technischem Scheitern keine unbelegte fachliche Antwort rekonstruieren.
     def fallback(reason):
         answer = LIMITATION
         if reason == 'empty_response' and incomplete_reason in ('budget', 'context_budget'):
@@ -435,6 +454,8 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                       'keine fachliche Auswertung.')
         return finish(answer, 'INCOMPLETE', reason)
 
+    # Recherche begrenzen und bei erschöpftem Budget höchstens den vorgesehenen
+    # Abschluss ohne weitere Werkzeugaufrufe ermöglichen.
     for round_no in range(max_rounds + 2):
         if round_no >= max_rounds or trace['tool_calls'] >= max_calls:
             final = True
@@ -457,6 +478,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
             else:
                 final, incomplete_reason = True, 'context_budget'
                 continue
+        # Nur die Modellkommunikation wiederholen, nicht bereits ausgeführte Werkzeuge.
         while True:
             trace['model_calls'] += 1
             # Versand und empfangene Modellantwort werden getrennt registriert.
@@ -498,6 +520,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                     await asyncio.sleep(retry_delay)
                     continue
                 return fallback('model_unavailable')
+        # Normalen Textabschluss, Filterabbruch und native Werkzeugaufrufe unterscheiden.
         calls = msg.get('tool_calls') or []
         content = msg.get('content')
         reason = choice.get('finish_reason')
@@ -537,6 +560,8 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
             final, incomplete_reason = True, 'invalid_call_ids'
             continue
         batch = [{'role': 'assistant', 'content': redact(content, secrets), 'tool_calls': safe_calls}]
+        # Jeder native Aufruf erhält eine korrelierte Rückgabe, auch bei Ablehnung oder Fehler.
+        # Eine erfolgreiche Ausführung ist noch kein Nachweis der Übermittlung ans Modell.
         for call, safe in zip(calls, safe_calls):
             cid = call['id']
             fn = call['function']
@@ -580,6 +605,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                 except ValueError:
                     obj = None
                     decoded = False
+                # Fehlerobjekte nicht als reguläre Quellenrückgabe einstufen.
                 event['status'] = 'tool_error' if isinstance(obj, dict) and (obj.get('error') or obj.get('isError')) else 'returned'
                 info = read_metadata(name, args, obj, raw=raw, decoded=decoded)
                 if info:
@@ -593,6 +619,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                     event['status'] = 'oversize'
                 if event['status'] in ('returned', 'oversize'):
                     settled.add(key)
+            # Fehler bleiben auf den betroffenen Aufruf begrenzt; keine Ausnahmeinhalte ausgeben.
             except Exception as exc:
                 event['status'] = 'tool_error' if event['executed'] else 'rejected'
                 if not event['executed'] and isinstance(exc, ValueError) and str(exc) == 'duplicate':
@@ -642,10 +669,12 @@ def section_spans(text):
     return spans
 
 
+# Markierung trennt die verwaltete Arbeitsfassung von Status- und Recherchehinweisen.
 def work_output(text):
     return WORK_START + text + WORK_END
 
 
+# Nur eine eindeutig markierte und strukturell gültige Arbeitsfassung übernehmen.
 def work_text(answer):
     if not answer.startswith(WORK_START) or WORK_END not in answer:
         return None
@@ -722,6 +751,8 @@ def valid_revision(old, new, target):
     return old[:astart] == new[:bstart] and old[aend:] == new[bend:]
 
 
+# Explizite Nutzerbefehle auf den lokalen Arbeitszustand anwenden.
+# Eine Revision wird hier nur zugelassen oder abgewiesen, noch nicht ausgeführt.
 def workspace_action(state, command):
     action, target, detail = command
     if action == 'adopt':
@@ -753,6 +784,8 @@ def workspace_action(state, command):
     return 'unknown'
 
 
+# Ohne verwaltete Fassung darf eine geeignete vorherige Antwort bei explizitem
+# Freeze- oder Freigabebefehl als Ausgangstext dienen.
 def adopt_prior(state, command, prior):
     if state['text'] or command[0] not in ('freeze', 'approve'):
         return
@@ -804,6 +837,8 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
     started = time.perf_counter()
     if not messages or messages[-1].get('role') != 'user':
         return None
+    # Zustand ausschließlich aus dem verfügbaren Gesprächsverlauf rekonstruieren.
+    # Kein dauerhafter Speicher und keine Freigabe durch bloße Modellbehauptung.
     state, prior = workspace_context(messages[:-1])
     command = freeze_command(messages[-1]['content'])
     if command is None:
@@ -848,6 +883,8 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
     answer, trace = await run_core(request, tools, complete, allow_tools=allow_tools, allow_web=allow_web,
                                    input_bytes=input_bytes, max_result_chars=max_result_chars,
                                    final_with_schemas=final_with_schemas)
+    # Nur eine vollständig abgeschlossene, strukturell gültige Revision akzeptieren.
+    # Alle nicht beauftragten Textbereiche bleiben unverändert.
     candidate = revision_text(state['text'], target, answer) if trace['status'] == 'COMPLETED' else None
     if candidate is None or not valid_revision(state['text'], candidate, target):
         trace.update(status='INCOMPLETE', reason='workspace_revision_rejected')
@@ -859,6 +896,7 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
     return (work_output(candidate) + '\n\n---\n**Arbeitsstatus – neue Fassung**\n' + workspace_status(state), state, trace)
 
 
+# Freigabe und Freeze für jeden Abschnitt getrennt darstellen.
 def workspace_status(state):
     names = section_spans(state['text'])
     if not names:
@@ -867,7 +905,10 @@ def workspace_status(state):
                      ', ' + ('eingefroren' if name in state['frozen'] else 'nicht eingefroren') for name in names)
 
 
+# OpenWebUI-Einstiegspunkt: Plattformkontext prüfen, Core aufrufen und Nachweise anhängen.
 class Pipe:
+    # Betreiberseitige Freigabeschalter sind standardmäßig aus; sie ersetzen keine
+    # Prüfung der tatsächlichen Datenflüsse, Zugriffsrechte oder Webschutzmechanismen.
     class Valves(BaseModel):
         TARGET_MODEL_ID: str = Field(default='google/gemma-4-31b-it')
         SYNTHETIC_DEV_ENABLED: bool = Field(default=False, description='Operator confirms synthetic-only DEV profile and authorized provider; not general data clearance')
@@ -879,6 +920,7 @@ class Pipe:
         FINAL_WITH_SCHEMAS: bool = Field(default=False, description='DEV A/B experiment: include allowed schemas with tool_choice none in final round')
         SHOW_DIAGNOSTICS: bool = Field(default=False)
 
+    # Konfiguration für diese Pipe-Instanz anlegen.
     def __init__(self):
         self.valves = self.Valves()
 
@@ -888,19 +930,25 @@ class Pipe:
         # Testprofil muss durch den Betreiber aktiviert sein.
         if not self.valves.SYNTHETIC_DEV_ENABLED:
             return 'SourceGuard DEV: synthetisches Testprofil nicht freigegeben. Kein Modellaufruf.'
+        # Hintergrundaufgaben sind nicht Teil dieses begrenzten DEV-Profils.
         if __task__:
             return 'SourceGuard DEV: Hintergrundaufgaben sind in diesem Testprofil nicht aktiviert.'
+        # Selbstaufruf der Pipe und Modellaufrufe ohne Benutzer-/Anfragekontext verhindern.
         target = self.valves.TARGET_MODEL_ID.strip()
         if not target or target == body.get('model') or __request__ is None or not __user__ or not __user__.get('id'):
             return 'SourceGuard DEV: Zielmodell oder Benutzerkontext fehlt.'
         try:
             from open_webui.models.users import Users
             from open_webui.utils.chat import generate_chat_completion
+            # Mit dem durch OpenWebUI bereitgestellten Benutzerkontext arbeiten,
+            # nicht mit einer ersatzweise privilegierten Identität.
             user = Users.get_user_by_id(__user__['id'])
             if inspect.isawaitable(user):
                 user = await user
             if user is None:
                 return 'SourceGuard DEV: Benutzerkontext nicht verfügbar.'
+            # Nur unterstützte Nachrichtenrollen und reine Textinhalte übernehmen.
+            # Vor der Pipe erfolgende Dateiverarbeitung wird hierdurch nicht abgesichert.
             messages = [{'role': m['role'], 'content': m.get('content')} for m in body.get('messages', [])
                         if isinstance(m, dict) and m.get('role') in ('system', 'user', 'assistant')]
             if not any(m['role'] == 'user' for m in messages):
@@ -909,6 +957,7 @@ class Pipe:
                 return 'SourceGuard DEV: Dieses Inkrement unterstützt nur Textnachrichten.'
             if not any(m['role'] == 'system' for m in messages) and isinstance((__metadata__ or {}).get('system_prompt'), str):
                 messages.insert(0, {'role': 'system', 'content': __metadata__['system_prompt']})
+            # Fachliche Systemanweisungen und technische Schutzanweisungen zusammenführen.
             systems = [m['content'] for m in messages if m['role'] == 'system']
             messages = [{'role': 'system', 'content': '\n\n'.join(systems + [TECHNICAL])}] + [m for m in messages if m['role'] != 'system']
             # Modellkommunikation bleibt beim nativen OpenWebUI-Aufruf.
@@ -918,6 +967,8 @@ class Pipe:
                 if schemas:
                     payload.update(tools=schemas, tool_choice='auto' if allow else 'none')
                 return await generate_chat_completion(__request__, payload, user)
+            # Statusbefehle und begrenzte Abschnittsrevisionen zuerst behandeln;
+            # normale Fachaufträge anschließend über dieselbe Core-Schleife ausführen.
             workspace = await workspace_turn(messages, __tools__ or {}, complete,
                                              allow_tools=self.valves.ENABLE_NATIVE_TOOLS,
                                              allow_web=self.valves.ENABLE_WEB_TOOLS,
@@ -956,5 +1007,6 @@ class Pipe:
                     allow_web=self.valves.ENABLE_WEB_TOOLS)
                 answer += '\n\n---\nTechnische Diagnose (kein fachliches Prüfsiegel)\n```json\n' + pack(trace) + '\n```'
             return answer
+        # Keine internen Ausnahmeinformationen oder ungeprüften Ersatzantworten ausgeben.
         except Exception:
             return LIMITATION
