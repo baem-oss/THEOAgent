@@ -1,76 +1,108 @@
 # THEOAgent – Praxiserprobung in DRS:KI
 
-**Stand:** 04.12.2026 · **Status:** Bereitstellungsvorbereitung, noch keine Einsatzfreigabe
+**Stand:** 04.12.2026 · **Status:** Vorbereitung der Praxiserprobung; Beginn nach Freigabe
 
-Dieses Paket richtet sich an das Betreuungsteam der Praxiserprobung in DRS:KI. Es enthält die Komponenten zur technischen Bereitstellung sowie die Unterlagen für die Begleitung der Testanwender. Die Testanwender wählen ihre Aufgaben selbst. Es gibt keine vorgegebenen Testfälle.
+Diese Anleitung richtet sich an das Team, das die Praxiserprobung von THEOAgent vorbereitet und begleitet. Sie erläutert, welche Komponenten benötigt werden, wie THEOAgent eingerichtet wird und welche organisatorischen Aufgaben anstehen.
 
-Das Betreuungsteam koordiniert die Bereitstellung mit den technisch Verantwortlichen, organisiert den Zugang und die Einführung, begleitet die Teilnehmenden, nimmt Rückmeldungen entgegen und koordiniert deren Auswertung mit dem Projektteam. Technische Arbeiten, die Administratorrechte erfordern, werden durch entsprechend berechtigte Personen durchgeführt. Freigabeentscheidungen bleiben beim PO und beim Betreiber im jeweiligen Zuständigkeitsbereich.
+Die Teilnehmenden nutzen THEOAgent für selbst gewählte theologische und pastorale Aufgaben. Es gibt keine vorgegebenen Testfälle und keine Mindestzahl an Rückmeldungen.
 
-## 1. Technische Komponenten
+Das Betreuungsteam organisiert den Zugang, führt die Teilnehmenden in die Nutzung ein, beantwortet organisatorische Fragen und sammelt Rückmeldungen. Die technischen Verantwortlichen richten THEOAgent ein. Das Projektteam unterstützt bei fachlichen und technischen Fragen; der Betreiber entscheidet über die zulässige Nutzung der Plattform.
 
-| Bestandteil | Datei / Ordner |
+## 1. Was wird für die Einrichtung benötigt?
+
+| Bestandteil | Zweck und Datei |
 |---|---|
-| SourceGuard Core v0.4.7 (OpenWebUI-Pipe) | [sourceguard_v2_core.py](Installation/sourceguard_v2_core.py) |
-| Systemprompt v0.5.3 | [SYSTEMPROMPT_v0.5.3.md](Installation/SYSTEMPROMPT_v0.5.3.md) |
-| Neun Fachskills | [Installation/skills](Installation/skills/) |
-| Quellenkatalog v0.2.2 | [Quellenkatalog](Installation/knowledge/Quellenkatalog_Katholische_Theologie_v0.2.2.md) |
+| SourceGuard Core v0.4.7 | Steuert die Modell- und Werkzeugaufrufe und macht Quellenabrufe nachvollziehbar: [Python-Datei](Installation/sourceguard_v2_core.py) |
+| Systemprompt v0.5.3 | Grundlegende Arbeitsanweisungen für THEOAgent: [Systemprompt](Installation/SYSTEMPROMPT_v0.5.3.md) |
+| Neun Fachskills | Ergänzende Arbeitsanweisungen für spezielle theologische Aufgaben: [Skill-Dateien](Installation/skills/) |
+| Quellenkatalog v0.2.2 | Verzeichnis wichtiger theologischer und kirchlicher Quellen: [Quellenkatalog](Installation/knowledge/Quellenkatalog_Katholische_Theologie_v0.2.2.md) |
 
-Der Quellenkatalog entspricht unverändert dem Entwicklungsstand vom 02.12.2026. SourceGuard Core v0.4.7 entfernt am 04.12.2026 den globalen Freigabeschalter; die Betreiberfreischaltung des Modellprofils ist vor Einsatz zu überprüfen. Am 04.12.2026 wurden der Skill [Hermeneutik und Menschenbild](Installation/skills/hermeneutik/SKILL.md) aus THEOBald 1.2.3 (THEOAgent-Branch `drs-ki-test`, Commit `5e43ff1678ac0192295a66b6f1b50d33541294ad`) und dessen verbindliche Aktivierungsregel im Systemprompt v0.5.3 ergänzt. Die technische Referenzumgebung ist OpenWebUI 0.11.4. Die Kompatibilität mit der tatsächlichen DRS:KI-Instanz ist noch nachzuweisen.
+Die Komponenten sind für OpenWebUI 0.11.4 vorbereitet. Die technischen Verantwortlichen prüfen gemeinsam mit dem Projektteam, ob sie in der eingesetzten DRS:KI-Umgebung funktionieren.
 
-## 2. Technische Einrichtung in DRS:KI DEV
+## 2. THEOAgent technisch einrichten
 
-Dieser Abschnitt richtet sich an die technisch Verantwortlichen im Betreuungsteam bzw. beim Betreiber.
+Dieser Abschnitt richtet sich an Personen mit den erforderlichen Administrationsrechten in DRS:KI.
 
-1. Betreiberfreigabe, Plattformversion, zulässige Datenflüsse und Berechtigungen mit dem Projektteam klären.
-2. SourceGuard Core als OpenWebUI-Pipe bereitstellen. Python-Abhängigkeiten: pydantic und jsonschema; die verwendeten OpenWebUI-Schnittstellen müssen verfügbar sein.
-3. Separates THEOAgent-Erprobungsprofil auf Basis der Pipe einrichten. Systemprompt und die neun mitgelieferten Skills zuweisen. Den neuen Skill unter dem Anzeigenamen `THEOAgent - Hermeneutik und Menschenbild` zuweisen; seine interne Kennung ist `hermeneutik`. Keine älteren SourceGuard-Funktionen zusätzlich anbinden.
-4. Zugelassene Fachbibliothek zuweisen und den mitgelieferten Quellenkatalog darin aufnehmen. Die Volltextbestände sind gesondert bereitzustellen (siehe Abschnitt 3).
-5. Pipe-Einstellungen gemäß folgender Tabelle prüfen und konfigurieren.
+1. SourceGuard Core als OpenWebUI-Pipe einrichten. Die Python-Bibliotheken `pydantic` und `jsonschema` müssen verfügbar sein.
+2. Ein eigenes Modellprofil für THEOAgent auf Basis dieser Pipe anlegen und den mitgelieferten Systemprompt eintragen.
+3. Die neun Fachskills aus dem Installationsordner einzeln anlegen und dem Modellprofil zuweisen. Die interne Kennung steht jeweils im Kopf der Skill-Datei. Dem Skill `hermeneutik` den Anzeigenamen `THEOAgent - Hermeneutik und Menschenbild` geben.
+4. Die für THEOAgent vorgesehene Fachbibliothek zuweisen und den Quellenkatalog aufnehmen (siehe Abschnitt 3).
+5. Die Einstellungen der Pipe anhand der folgenden Tabelle vornehmen.
+6. Das Modellprofil zunächst nur für die an der Einrichtung beteiligten Personen zugänglich machen. Nach erfolgreicher Funktionsprüfung und Freigabe erhalten die ausgewählten Testanwender Zugang.
 
-| Einstellung | Wert bzw. Voraussetzung |
+### Einstellungen der Pipe
+
+| Einstellung | Wert | Bedeutung |
+|---|---|---|
+| `TARGET_MODEL_ID` | Zugelassene Modell-ID in DRS:KI; Referenz: `google/gemma-4-31b-it` | Sprachmodell, das THEOAgent verwendet |
+| `ENABLE_NATIVE_TOOLS` | `true`, wenn der Zugriff auf die zugewiesenen Skills und die Fachbibliothek geprüft und erlaubt ist | Nutzung interner Recherchewerkzeuge |
+| `ENABLE_WEB_TOOLS` | `true`, wenn die Webrecherche einschließlich der Übermittlung von Suchanfragen freigegeben und technisch geprüft ist | Recherche im Internet |
+| `INPUT_BYTES` | `500000` | Maximale Größe der Eingabe in Byte |
+| `MAX_RESULT_CHARS` | `200000` | Maximale Zeichenzahl pro Werkzeugergebnis |
+| `MAX_OUTPUT_TOKENS` | `4096` | Maximale Länge der jeweiligen Modellantwort in Tokens |
+| `FINAL_WITH_SCHEMAS` | `false` | Technische Einstellung der abschließenden Antwort |
+| `SHOW_DIAGNOSTICS` | `true`, wenn die angezeigten Diagnoseinformationen für die Erprobung zugelassen sind | Zeigt technische Informationen am Ende der Antwort an; sie helfen bei der Fehleranalyse |
+
+Für die internen Werkzeuge müssen `view_skill`, `list_knowledge`, `grep_knowledge_files`, `query_knowledge_files` und `view_knowledge_file` verfügbar sein. Für die Internetrecherche werden `search_web` und `fetch_url` benötigt. Die technischen Verantwortlichen prüfen deren Verfügbarkeit, Schnittstellen und Berechtigungen. Bei Abweichungen unterstützt das Projektteam.
+
+### Welche Daten dürfen verwendet werden?
+
+Vor Beginn der Erprobung muss der Betreiber festlegen, welche Inhalte die Teilnehmenden eingeben oder als Dateien hochladen dürfen und welche Informationen an externe Dienste übermittelt werden dürfen. Dazu gehören auch Suchanfragen, Dokumenteninhalte und technische Informationen in Rückmeldungen.
+
+Beispiele: allgemeine theologische Fragen, eigene Predigtentwürfe und Gottesdienstvorlagen ohne vertrauliche Angaben können im zugelassenen Rahmen verwendet werden. Identifizierbare Seelsorgefälle, vertrauliche Arbeitsunterlagen und personenbezogene Daten dürfen ohne gesonderte Freigabe nicht verarbeitet werden. Auch für geschützte Fachliteratur müssen die Nutzungsrechte geklärt sein.
+
+Die technischen Verantwortlichen prüfen mit dem Betreiber, wie hochgeladene Dokumente verarbeitet werden und welche Dienste dabei Daten erhalten. Die Teilnehmenden müssen vor ihrer ersten Nutzung wissen, welche Inhalte zulässig sind.
+
+## 3. Fachbibliothek bereitstellen
+
+Der Quellenkatalog ist ein Verzeichnis von Rechercheverweisen und ersetzt keine Sammlung von Volltexten. THEOAgent benötigt Zugriff auf die vom Projektteam und Betreiber vorgesehene Fachbibliothek.
+
+Dazu gehören insbesondere aktuelle amtliche kirchliche Quellen (Kirchenrecht, Katechismus, Konzilsdokumente, liturgische Ordnungen und das Direktorium der Diözese Rottenburg-Stuttgart) sowie freigegebene theologische Fachliteratur. Die Beschreibung der vorgesehenen Sammlung findet sich im Dokument „Kuratierter Wissenscorpus“, das beim Projektteam erhältlich ist. Die Volltexte sind gesondert bereitzustellen; sie sind nicht Bestandteil dieses Pakets.
+
+Vor Beginn prüfen, ob THEOAgent die zugewiesenen Dokumente tatsächlich finden und die benötigten Textstellen lesen kann.
+
+## 4. Unterlagen für die Teilnehmenden
+
+Nach Bestätigung durch das Projektteam erhalten die Testanwender diese beiden Dokumente:
+
+| Dokument | Zweck |
 |---|---|
-| TARGET_MODEL_ID | Lokale Referenz: google/gemma-4-31b-it; zugelassene tatsächliche Modell-ID in DRS:KI bestätigen |
-| ENABLE_NATIVE_TOOLS | true erst nach Prüfung des autorisierten Skill-/Knowledge-Zugriffs |
-| ENABLE_WEB_TOOLS | true erst nach Prüfung und Freigabe des Webpfads |
-| INPUT_BYTES | 500000 (lokale Testreferenz) |
-| MAX_RESULT_CHARS | 200000 (lokale Testreferenz) |
-| MAX_OUTPUT_TOKENS | 4096 |
-| FINAL_WITH_SCHEMAS | false |
-| SHOW_DIAGNOSTICS | true für die Erprobung nach Prüfung der zulässigen Diagnoseinhalte |
+| [Fachanwender-Handreichung v1.0.2](Testanwender/THEOAgent_Fachanwender_Handreichung_v1.0.2.md) | Erläutert die Arbeitsweise, Einsatzmöglichkeiten und Grenzen von THEOAgent anhand konkreter Beispiele. |
+| [Leitfaden Praxiserprobung v1.0.0](Testanwender/THEOAgent_Leitfaden_Praxiserprobung_v1.0.0.md) | Erläutert den Ablauf der Erprobung und enthält eine Rückmeldevorlage mit Beispiel. |
 
-Benötigte native Werkzeuge: view_skill, list_knowledge, grep_knowledge_files, query_knowledge_files, view_knowledge_file. Für die Webrecherche: search_web und fetch_url. Tatsächliche Schemas, Aufrufbarkeit und Berechtigungen prüfen; fehlende Schnittstellen an das Projektteam melden.
+Eine separate Rückmeldevorlage ist nicht erforderlich.
 
-Die Freigabe und Zugriffsbeschränkung des Erprobungsprofils erfolgen durch den Betreiber. Die Entfernung des globalen Schalters erweitert die bisherige Datenfreigabe nicht; reale vertrauliche oder personenbezogene Daten bleiben ohne gesonderte Freigabe ausgeschlossen. Alte Valve-Konfigurationen beim Update bereinigen. Automatische Dokument-/RAG-Verarbeitung, Hintergrundaufgaben, Modellzugriffe und Datenflüsse vor der Pipe sind gesondert zu prüfen. Keine Schutzmechanismen umgehen.
+## 5. Erprobung vorbereiten
 
-## 3. Fachbibliothek
+### Technische Funktionsprüfung
 
-Der mitgelieferte Quellenkatalog enthält Rechercheverweise, keine vollständige Fachbibliothek. Die eigentlichen Volltexte werden aus Rechte- und Datenschutzgründen nicht über diesen Branch verteilt.
+Die technischen Verantwortlichen prüfen gemeinsam mit dem Projektteam vor der Freischaltung:
 
-Das Projektteam und der Betreiber bestätigen die vorhandene bzw. gesondert bereitgestellte Sammlung, deren zulässigen Inhalt und die Zuweisung zum Profil. Benötigt werden insbesondere aktuelle amtliche Quellen (CIC, KKK, Konzilsdokumente, liturgische Ordnung und DRS-Direktorium) sowie freigegebene theologische Fachliteratur. Lokale CIC-Teilbestände und der Dezember-Direktoriumsprototyp sind nicht als Volltextdateien im Paket enthalten. Keine geschützten Inhalte ohne geklärte Nutzungsrechte importieren.
+- Kann THEOAgent eine einfache Frage beantworten?
+- Kann er bei einer Predigtvorbereitung auf seine Fachskills zugreifen?
+- Kann er eine konkrete Textstelle aus der Fachbibliothek finden und lesen?
+- Funktioniert die Internetrecherche, sofern sie zugelassen ist?
+- Kann er ein zulässiges hochgeladenes Dokument lesen?
+- Werden die technischen Informationen am Ende der Antwort angezeigt und beim Kopieren der Antwort vollständig übernommen?
 
-Referenz für die Sammlungsbeschreibung: „Kuratierter Wissenscorpus“.
+Für diese Prüfungen nur zugelassene, nicht vertrauliche Beispiele verwenden. Die Prüfungen dienen der Einrichtung und sind keine Aufgaben für die späteren Testanwender. Das Projektteam bestätigt, dass die bereitgestellte Fassung für die Erprobung geeignet ist.
 
-## 4. Unterlagen für die Testanwender
+### Organisation
 
-Nach Freigabe diese beiden Dokumente bereitstellen:
+Das Betreuungsteam legt vor Beginn folgende Punkte fest und ergänzt die Angaben im Leitfaden:
 
-| Dokument | Status |
-|---|---|
-| [Fachanwender-Handreichung v1.0.2](Testanwender/THEOAgent_Fachanwender_Handreichung_v1.0.2.md) | PO-abgenommen |
-| [Leitfaden Praxiserprobung v1.0.0](Testanwender/THEOAgent_Leitfaden_Praxiserprobung_v1.0.0.md) | QE-Review abgeschlossen; freigegebene Findings eingearbeitet und statisch geprüft; PO-Endabnahme offen |
+- **Zugang:** Wie gelangen die Teilnehmenden zu THEOAgent?
+- **Zeitraum:** Wann beginnt und endet die Erprobung?
+- **Ansprechperson:** An wen wenden sich Teilnehmende bei Fragen oder Problemen?
+- **Rückmeldeweg:** Wohin senden sie ihre Erfahrungen, beispielsweise per E-Mail oder über ein vorhandenes Rückmeldesystem? Der Weg muss auch längere Antworten und die zugehörigen technischen Informationen aufnehmen können und vertrauliche Angaben schützen.
+- **Zulässige Inhalte:** Welche Texte und Dateien dürfen verwendet und welche Informationen in Rückmeldungen weitergegeben werden?
 
-Der Leitfaden enthält bereits die Rückmeldevorlage und ein Beispiel. Eine separate Vorlage oder ein eigenes Rückmeldesystem ist nicht erforderlich.
+Sobald die technische Einrichtung abgeschlossen ist, das Projektteam und der Betreiber den Beginn bestätigt haben und die organisatorischen Angaben feststehen, kann das Betreuungsteam die Teilnehmenden einladen und die Unterlagen verteilen.
 
-## 5. Vorbereitung der Erprobung durch das Betreuungsteam
+## 6. Erprobung begleiten und abschließen
 
-- Regression des Core v0.4.7 und unabhängiges QE-Review nachweisen. Technische Integration und notwendige Schutz-/Funktionstests mit dem Projektteam abschließen. Modell, Skills, Knowledge, Webpfad und Dokumentenverarbeitung prüfen. Insbesondere die tatsächliche Zuweisung und den Abruf des neuen Hermeneutik-Skills bei Predigtvorbereitung, Bibelauslegung und Predigtprüfung sowie die Vermeidung defizitorientierter Zielgruppenstereotype prüfen (technische/fachliche Integrationstests des Betreuungsteams, keine Pflichtaufgaben für Testanwender).
-- Prüfen, ob die technische Diagnose sichtbar ist und die Kopierfunktion der Antwort sie vollständig mitliefert. Die ursprüngliche Nutzerfrage wird separat kopiert.
-- Zulässigen Datenumfang (einschließlich eigener Vorlagen) und sichere Weitergabe der Rückmeldungen einschließlich Diagnose klären. Der Schutz vertraulicher Informationen hat Vorrang vor Vollständigkeit; nicht freigegebene Inhalte dürfen nicht übermittelt werden.
-- Zugang, Ansprechpartner, Erprobungszeitraum und Rückmeldekanal festlegen und die organisatorischen Angaben im Leitfaden ergänzen. E-Mail, vorhandenes Ticketsystem oder Rückmeldeformular sind mögliche Wege; die Entscheidung ist offen. Der gewählte Kanal muss lange Texte und unverfälschte Diagnoseblöcke aufnehmen können, berechtigten Zugriff, Speicherung und Löschung regeln sowie Rückfragen und Nachverfolgung bei geringem Aufwand ermöglichen.
-- PO-Endabnahme des Leitfadens und PO-/Betreiberfreigabe für die Erprobung einholen; freigegebene Unterlagen bereitstellen und Zugriff auf die ausgewählten Testanwender begrenzen. Die Nutzung des Erprobungsprofils mit realen vertraulichen Arbeitsmaterialien ist nicht freigegeben.
+Während der Erprobung unterstützt das Betreuungsteam die Teilnehmenden bei organisatorischen und technischen Fragen. Es nimmt positive wie negative Rückmeldungen entgegen und leitet sie über den vereinbarten Weg an das Projektteam weiter.
 
-Während der Erprobung begleitet das Betreuungsteam die Teilnehmenden bei organisatorischen und technischen Fragen, nimmt positive wie negative Rückmeldungen entgegen und leitet sie über den vereinbarten, zulässigen Weg zur Auswertung weiter. Es gibt keine zusätzlichen Testaufgaben oder Mindestzahlen vor. Zum Abschluss bündelt es die Erfahrungen und die Gesamteinschätzungen der Teilnehmenden gemeinsam mit dem Projektteam.
+Zum Abschluss sammelt das Betreuungsteam die Gesamteinschätzungen der Teilnehmenden und wertet die Erfahrungen gemeinsam mit dem Projektteam aus.
 
-Erst nach Erfüllung der Voraussetzungen beginnt die fachliche Praxiserprobung. Die Bereitstellung dieses Pakets ist keine Produktiv- oder Einsatzfreigabe.
-
-Bei technischen Abweichungen oder fehlenden Komponenten bitte das Projektteam kontaktieren, bevor die Erprobung beginnt.
+Ziel ist es, aus der tatsächlichen Nutzung zu lernen: Was hilft bei der theologischen und pastoralen Arbeit? Was funktioniert nicht zuverlässig? Wo muss THEOAgent verbessert werden?
