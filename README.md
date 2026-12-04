@@ -1,6 +1,6 @@
 # THEOAgent – Praxiserprobung in DRS:KI
 
-**Stand:** 02.12.2026 · **Status:** Bereitstellungsvorbereitung, noch keine Einsatzfreigabe
+**Stand:** 04.12.2026 · **Status:** Bereitstellungsvorbereitung, noch keine Einsatzfreigabe
 
 Dieses Paket richtet sich an das Betreuungsteam der Praxiserprobung in DRS:KI. Es enthält die Komponenten zur technischen Bereitstellung sowie die Unterlagen für die Begleitung der Testanwender. Die Testanwender wählen ihre Aufgaben selbst. Es gibt keine vorgegebenen Testfälle.
 
@@ -11,11 +11,11 @@ Das Betreuungsteam koordiniert die Bereitstellung mit den technisch Verantwortli
 | Bestandteil | Datei / Ordner |
 |---|---|
 | SourceGuard Core v0.4.6 (OpenWebUI-Pipe) | [sourceguard_v2_core.py](Installation/sourceguard_v2_core.py) |
-| Systemprompt v0.5.2 | [SYSTEMPROMPT_v0.5.2.md](Installation/SYSTEMPROMPT_v0.5.2.md) |
-| Acht Fachskills | [Installation/skills](Installation/skills/) |
+| Systemprompt v0.5.3 | [SYSTEMPROMPT_v0.5.3.md](Installation/SYSTEMPROMPT_v0.5.3.md) |
+| Neun Fachskills | [Installation/skills](Installation/skills/) |
 | Quellenkatalog v0.2.2 | [Quellenkatalog](Installation/knowledge/Quellenkatalog_Katholische_Theologie_v0.2.2.md) |
 
-Die Installationsdateien entsprechen unverändert dem Entwicklungsstand vom 02.12.2026. Die technische Referenzumgebung ist OpenWebUI 0.11.4. Die Kompatibilität mit der tatsächlichen DRS:KI-Instanz ist noch nachzuweisen.
+SourceGuard und Quellenkatalog entsprechen unverändert dem Entwicklungsstand vom 02.12.2026. Am 04.12.2026 wurden der Skill [Hermeneutik und Menschenbild](Installation/skills/hermeneutik/SKILL.md) aus THEOBald 1.2.3 (THEOAgent-Branch `drs-ki-test`, Commit `5e43ff1678ac0192295a66b6f1b50d33541294ad`) und dessen verbindliche Aktivierungsregel im Systemprompt v0.5.3 ergänzt. Die technische Referenzumgebung ist OpenWebUI 0.11.4. Die Kompatibilität mit der tatsächlichen DRS:KI-Instanz ist noch nachzuweisen.
 
 ## 2. Technische Einrichtung in DRS:KI DEV
 
@@ -23,7 +23,7 @@ Dieser Abschnitt richtet sich an die technisch Verantwortlichen im Betreuungstea
 
 1. Betreiberfreigabe, Plattformversion, zulässige Datenflüsse und Berechtigungen mit dem Projektteam klären.
 2. SourceGuard Core als OpenWebUI-Pipe bereitstellen. Python-Abhängigkeiten: pydantic und jsonschema; die verwendeten OpenWebUI-Schnittstellen müssen verfügbar sein.
-3. Separates THEOAgent-Erprobungsprofil auf Basis der Pipe einrichten. Systemprompt und die acht mitgelieferten Skills zuweisen. Keine älteren SourceGuard-Funktionen zusätzlich anbinden.
+3. Separates THEOAgent-Erprobungsprofil auf Basis der Pipe einrichten. Systemprompt und die neun mitgelieferten Skills zuweisen. Den neuen Skill unter dem Anzeigenamen `THEOAgent - Hermeneutik und Menschenbild` zuweisen; seine interne Kennung ist `hermeneutik`. Keine älteren SourceGuard-Funktionen zusätzlich anbinden.
 4. Zugelassene Fachbibliothek zuweisen und den mitgelieferten Quellenkatalog darin aufnehmen. Die Volltextbestände sind gesondert bereitzustellen (siehe Abschnitt 3).
 5. Pipe-Einstellungen gemäß folgender Tabelle prüfen und konfigurieren.
 
@@ -64,7 +64,7 @@ Der Leitfaden enthält bereits die Rückmeldevorlage und ein Beispiel. Eine sepa
 
 ## 5. Vorbereitung der Erprobung durch das Betreuungsteam
 
-- Technische Integration und notwendige Schutz-/Funktionstests mit dem Projektteam abschließen. Modell, Skills, Knowledge, Webpfad und Dokumentenverarbeitung prüfen.
+- Technische Integration und notwendige Schutz-/Funktionstests mit dem Projektteam abschließen. Modell, Skills, Knowledge, Webpfad und Dokumentenverarbeitung prüfen. Insbesondere die tatsächliche Zuweisung und den Abruf des neuen Hermeneutik-Skills bei Predigtvorbereitung, Bibelauslegung und Predigtprüfung sowie die Vermeidung defizitorientierter Zielgruppenstereotype prüfen (technische/fachliche Integrationstests des Betreuungsteams, keine Pflichtaufgaben für Testanwender).
 - Prüfen, ob die technische Diagnose sichtbar ist und die Kopierfunktion der Antwort sie vollständig mitliefert. Die ursprüngliche Nutzerfrage wird separat kopiert.
 - Zulässigen Datenumfang (einschließlich eigener Vorlagen) und sichere Weitergabe der Rückmeldungen einschließlich Diagnose klären. Der Schutz vertraulicher Informationen hat Vorrang vor Vollständigkeit; nicht freigegebene Inhalte dürfen nicht übermittelt werden.
 - Zugang, Ansprechpartner, Erprobungszeitraum und Rückmeldekanal festlegen und die organisatorischen Angaben im Leitfaden ergänzen. E-Mail, vorhandenes Ticketsystem oder Rückmeldeformular sind mögliche Wege; die Entscheidung ist offen. Der gewählte Kanal muss lange Texte und unverfälschte Diagnoseblöcke aufnehmen können, berechtigten Zugriff, Speicherung und Löschung regeln sowie Rückfragen und Nachverfolgung bei geringem Aufwand ermöglichen.
