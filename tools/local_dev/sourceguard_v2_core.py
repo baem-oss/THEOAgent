@@ -1,6 +1,6 @@
 """
 title: THEOAgent SourceGuard v2 – Core DEV
-version: 0.4.6
+version: 0.4.7
 description: Native Modellschleife mit Knowledge, Web, Freeze, Rechercheprovenienz und begrenzter Ressourcensteuerung; nur freigegebenes DEV-Testprofil.
 """
 # Aufbau: Werkzeugprüfung und Abrufnachweise, begrenzte Modellschleife,
@@ -422,7 +422,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
     dialog = redact(strip_historical_diagnostics(messages), secrets)
     eligible = {k: v for k, v in tools.items() if (allow_tools and k in NAMES) or (allow_web and k in WEB_NAMES)}
     schemas = prepare_tools(eligible, allow_web=allow_web)
-    trace = {'version': '0.4.6', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
+    trace = {'version': '0.4.7', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
     # Noch nicht beantwortete Werkzeugrückgaben, verwendete Aufruf-IDs und abgeschlossene
     # Anfragen getrennt führen. Die Mengen gelten nur für diesen Antwortlauf.
     pending = []
@@ -852,7 +852,7 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
         # Revisionen ohne verwaltete Arbeitsfassung bleiben normale Modellaufträge.
         return None
     result = workspace_action(state, command)
-    trace = {'version': '0.4.6', 'events': [], 'model_calls': 0, 'tool_calls': 0,
+    trace = {'version': '0.4.7', 'events': [], 'model_calls': 0, 'tool_calls': 0,
              'available_tools': [], 'status': 'COMPLETED', 'reason': 'workspace_' + result,
              'duration_ms': round((time.perf_counter()-started)*1000, 1)}
     if result == 'adopted':
@@ -911,9 +911,8 @@ class Pipe:
     # Prüfung der tatsächlichen Datenflüsse, Zugriffsrechte oder Webschutzmechanismen.
     class Valves(BaseModel):
         TARGET_MODEL_ID: str = Field(default='google/gemma-4-31b-it')
-        SYNTHETIC_DEV_ENABLED: bool = Field(default=False, description='Operator confirms synthetic-only DEV profile and authorized provider; not general data clearance')
-        ENABLE_NATIVE_TOOLS: bool = Field(default=False, description='Enable only with operator-authorized synthetic collections and skills')
-        ENABLE_WEB_TOOLS: bool = Field(default=False, description='Enable ONLY after operator verifies native search/fetch protection chain and authorizes external data flows; synthetic DEV only')
+        ENABLE_NATIVE_TOOLS: bool = Field(default=False, description='Enable only with operator-authorized collections and skills')
+        ENABLE_WEB_TOOLS: bool = Field(default=False, description='Enable ONLY after operator verifies native search/fetch protection chain and authorizes external data flows')
         INPUT_BYTES: int = Field(default=48000, ge=4096, le=1000000)
         MAX_OUTPUT_TOKENS: int = Field(default=4096, ge=256, le=16384)
         MAX_RESULT_CHARS: int = Field(default=60000, ge=1024, le=500000, description='Maximum characters per tool result; input byte budget still applies')
@@ -927,10 +926,7 @@ class Pipe:
     async def pipe(self, body: dict, __tools__: Optional[dict] = None,
                    __metadata__: Optional[dict] = None, __request__: Any = None,
                    __user__: Optional[dict] = None, __task__: Optional[str] = None) -> str:
-        # Testprofil muss durch den Betreiber aktiviert sein.
-        if not self.valves.SYNTHETIC_DEV_ENABLED:
-            return 'SourceGuard DEV: synthetisches Testprofil nicht freigegeben. Kein Modellaufruf.'
-        # Hintergrundaufgaben sind nicht Teil dieses begrenzten DEV-Profils.
+        # Hintergrundaufgaben werden von dieser Pipe nicht unterstützt.
         if __task__:
             return 'SourceGuard DEV: Hintergrundaufgaben sind in diesem Testprofil nicht aktiviert.'
         # Selbstaufruf der Pipe und Modellaufrufe ohne Benutzer-/Anfragekontext verhindern.

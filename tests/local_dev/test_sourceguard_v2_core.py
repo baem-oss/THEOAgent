@@ -118,8 +118,13 @@ class CoreTests(unittest.IsolatedAsyncioTestCase):
             if reason == 'content_filter':
                 self.assertNotIn('partial', answer)
 
-    async def test_disabled_profile(self):
-        self.assertIn('nicht freigegeben', await Pipe().pipe({}))
+    async def test_no_redundant_profile_gate(self):
+        pipe = Pipe()
+        self.assertFalse(hasattr(pipe.valves, 'SYNTHETIC_DEV_ENABLED'))
+        self.assertFalse(pipe.valves.ENABLE_NATIVE_TOOLS)
+        self.assertFalse(pipe.valves.ENABLE_WEB_TOOLS)
+        self.assertIn('Zielmodell oder Benutzerkontext fehlt', await pipe.pipe({}))
+        self.assertIn('Hintergrundaufgaben', await pipe.pipe({}, __task__='title'))
 
     # Nur Metadaten und tatsächliche Rückgabegrenzen im Abrufnachweis ausweisen.
     async def test_read_provenance(self):
