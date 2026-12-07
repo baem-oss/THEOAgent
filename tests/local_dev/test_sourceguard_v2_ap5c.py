@@ -107,7 +107,6 @@ class SourceStatusTests(unittest.IsolatedAsyncioTestCase):
         with patch.dict(sys.modules, {'open_webui.models.users': users, 'open_webui.utils.chat': chat}):
             for diagnostics in (False, True):
                 pipe = core.Pipe()
-                pipe.valves.SYNTHETIC_DEV_ENABLED = True
                 pipe.valves.SHOW_DIAGNOSTICS = diagnostics
                 answer = await pipe.pipe({'model': 'pipe', 'messages': [{'role': 'user', 'content': 'Fürbitte'}]}, __request__=object(), __user__={'id': 'u'})
                 self.assertTrue(answer.startswith('Fürbitte'))
