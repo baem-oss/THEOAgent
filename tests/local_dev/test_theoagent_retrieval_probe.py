@@ -19,7 +19,7 @@ LINES = ['# Synthetic', '### Can. 860', 'Synthetic 860', '### Can. 861',
 
 
 def make_tools(log, *, foreign=False, mismatch=False, truncated=False,
-               bad_inventory=False, grep_error=False, wrong_user=False, folder=False):
+               bad_inventory=False, grep_error=False, wrong_user=False, folder=False, wrong_type=False):
     async def listing(**args):
         log.append(('list', args))
         return json.dumps({'knowledge_bases': [{'id': KB, 'file_count': 1,
@@ -41,7 +41,8 @@ def make_tools(log, *, foreign=False, mismatch=False, truncated=False,
         ('view_knowledge_file', view, {'file_id':'string','start_line':'integer','end_line':'integer'})]:
         func.__extra_params__ = {'__user__': {'id':'other','role':'user'} if wrong_user else USER,
             '__model_knowledge__': [{'id':KB,'type':'collection','source':'folder' if folder else 'model'}]}
-        result[name] = {'callable':func, 'spec':{'name':name,'parameters':{
+        result[name] = {'type':'custom' if wrong_type else 'builtin', 'tool_id':f'builtin:{name}',
+            'callable':func, 'spec':{'name':name,'parameters':{
             'type':'object','properties':{k:{'type':v} for k,v in props.items()}}}}
     return result
 
@@ -101,6 +102,11 @@ class ProbeTests(unittest.TestCase):
     def test_unrelated_folder(self):
         r, log = self.run_probe(folder=True)
         self.assertEqual(r['reason'], 'collection_not_model_assigned')
+        self.assertEqual(log, [])
+
+    def test_non_builtin(self):
+        r, log = self.run_probe(wrong_type=True)
+        self.assertEqual(r['reason'], 'non_builtin_tool')
         self.assertEqual(log, [])
 
     def test_wrong_bound_user(self):

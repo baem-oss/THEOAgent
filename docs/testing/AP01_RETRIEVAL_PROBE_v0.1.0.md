@@ -1,6 +1,6 @@
 # AP01 – Retrieval-Probe v0.1.0 (nur lokales DEV)
 
-Basis Core 0.4.7 (Blob ef5de029); keine Änderung an Core, Baseline oder Praxiserprobung. Die Probe enthält die begrenzten kopierten Core-Helfer prepare_tools, validate_args und redact; keine Abhängigkeit von einer separat importierbaren Core-Function.
+Basis Core 0.4.7 (Blob ef5de029); keine Änderung an Core, Baseline oder Praxiserprobung. Die Probe enthält die unverändert kopierten Core-Helfer (auf drei Werkzeugnamen begrenzt) prepare_tools, validate_args und redact; keine Abhängigkeit von einer separat importierbaren Core-Function.
 
 ## Installation / Voraussetzungen
 
@@ -12,10 +12,9 @@ Basis Core 0.4.7 (Blob ef5de029); keine Änderung an Core, Baseline oder Praxise
 
 ```sh
 python -m pip install -r tests/local_dev/requirements.txt
-python -m unittest discover -s tests/local_dev -p 'test_sourceguard_v2_*.py' -v
-python -m unittest discover -s tests/local_dev -p 'test_theoagent_retrieval_probe.py' -v
+python -m unittest discover -s tests/local_dev -p 'test_*.py' -v
 ```
 
 ## Grenzen
 
-Fester technischer Testpfad, kein allgemeiner Quellenresolver. Nur eine explizit dem Modell zugeordnete Sammlung; maximal 200 Dateien und 100 Zeilen pro Split-Datei. Bei unvollständiger/mehrdeutiger Evidenz Abbruch. Keine Bibliothekstexte, keine Datei-IDs in Ausgabe; Hash über den aus der gelieferten Textfassung ausgeschnittenen Canon-Bereich, nicht über die Originaldatei. Gleiche Hashes nur Wiederholbarkeit. Dateizugehörigkeit wird pro Lauf aus autorisierter Sammlung erhoben; kein allgemeiner ACL-Nachweis. Scope-Test zeigt die eigene Sperre, nicht das ungeschützte Upstream-Verhalten. Externe Modellaufrufe der Umgebung vor/nach der Pipe nicht mit dem Zähler model_calls_by_probe verwechseln. Keine DRS-Freigabe, keine fachliche Abnahme, Kalender und semantische Suche ausstehend.
+Fester technischer Testpfad, kein allgemeiner Quellenresolver. Nur native Builtin-Callables mit erwarteter tool_id, gebundenem Nicht-Admin und Modell-Sammlung. Nur eine explizit dem Modell zugeordnete Sammlung; maximal 200 Dateien und 100 Zeilen pro Split-Datei. Bei unvollständiger/mehrdeutiger Evidenz Abbruch. Keine Bibliothekstexte, keine Datei-IDs in Ausgabe; Hash über den aus der gelieferten Textfassung ausgeschnittenen Canon-Bereich, nicht über die Originaldatei. Gleiche Hashes nur Wiederholbarkeit. Dateizugehörigkeit wird pro Lauf aus autorisierter Sammlung erhoben; kein allgemeiner ACL-Nachweis. Scope-Test zeigt die eigene Sperre, nicht das ungeschützte Upstream-Verhalten. Externe Modellaufrufe der Umgebung vor/nach der Pipe nicht mit dem Zähler model_calls_by_probe verwechseln. Keine DRS-Freigabe, keine fachliche Abnahme, Kalender und semantische Suche ausstehend.

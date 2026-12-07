@@ -167,6 +167,8 @@ class Pipe:
             schemas = prepare_tools(tools)
             require(all(name in schemas for name in NAMES), 'tools_unavailable')
             for name in NAMES:
+                require(tools[name].get('type') == 'builtin' and
+                        tools[name].get('tool_id') == f'builtin:{name}', 'non_builtin_tool')
                 params = schemas[name]['function']['parameters']
                 require(not any(k.startswith('__') for k in params.get('properties', {})),
                         'invalid_tool_schema')

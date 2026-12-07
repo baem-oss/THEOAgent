@@ -59,3 +59,8 @@ Historischer Prüfstand: [`71a4c811`](https://github.com/baem-oss/THEOAgent/comm
 ## AP5c, Iteration 1 (30.11.2026)
 
 [QE-Bericht](2026-11-30-review-ap5c-iteration-1-b56b7fa.md) (geprüfter Konfigurationscommit b56b7fa; 1 Blocker / 4 Major / 4 Minor; Originalquellenprüfung NOT_RUN), [SE-Disposition](2026-11-30-AP5c-QE-DISPOSITION.md). PO freigibt O2 und O4 getrennt, keine Produktfreigabe. Historischer Bericht unverändert.
+
+## AP01 – Modellunabhängiger Quellenzugriff (07.12.2026)
+
+- [QE-Originalgutachten](2026-12-07-QE-GUTACHTEN_AP01_MODELLUNABHAENGIGER_QUELLENZUGRIFF.md), geprüfte Stände e078a12 / 733740a / f0cd035; empfangene Datei unverändert (Blob 88c54619559013d87a706ad9f20e097c315c68fb).
+- [SE-Disposition und Arbeitsfreigabe](2026-12-07-SE-DISPOSITION_AP01.md). Separater Entwicklungsbranch, keine Produktabnahme.
