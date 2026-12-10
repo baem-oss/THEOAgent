@@ -1,0 +1,23 @@
+# AP-RE-07 – Bestätigung auf neuen Suchanfragen
+Stand 10.12.2026. PO-Auftrag: Fortsetzung nach AP-RE-06b (97ec910d643cbb956297dc4ec09ca2460963719c). Separater explorativer Retrieval-Test; keine Änderung von AP7-Fachkorpus, Requirements-Baseline, main, Praxiserprobung oder laufender Installation.
+## Fixierte Suchanfragen und erwartete Abschnitte
+| ID | Suchanfrage | Erwarteter Abschnitt | Dateibezug |
+|---|---|---|---|
+| RE13 | Can. 854 | CIC can. 854, Form der Taufspendung | CIC_B04_0849-0863_Taufe.md |
+| RE14 | Can. 976 | CIC can. 976, Absolution in Todesgefahr | CIC_B04_0972-0986_Sakrament_der_Busse.md |
+| RE15 | Welche Voraussetzungen gelten für die Absolution nach einer falschen Beschuldigung eines Beichtvaters? | CIC can. 982 | CIC_B04_0972-0986_Sakrament_der_Busse.md |
+| RE16 | Wie legt Klippert die Grenzen eines Predigttextes fest? | Klippert Kap. 2 B, Die Textgrenzen festlegen | vom text zur predigt_klippert, wolfgang.epub |
+| RE17 | Wie entwickelt Klippert textgemäße Anwendungen für die Predigt? | Klippert Kap. 5 F.3, insbesondere a–b | vom text zur predigt_klippert, wolfgang.epub |
+| RE18 | Warum kann nach Böttigheimer von Gott nur analog gesprochen werden? | Grundlegung I, 1.1 d) Analoge Gottrede | Böttigheimer.pdf |
+| RE19 | Warum bleibt die christliche Theologie nach Böttigheimer unabgeschlossen? | Grundlegung I, 1.3 d) Unabgeschlossenheit und Pluralität christlicher Theologie | Böttigheimer.pdf |
+| RE20 | Welche Aufgaben sollen nach dem Subsidiaritätsprinzip bei untergeordneten Gemeinschaften verbleiben? | Kompendium der Soziallehre, Nr. 185–188, Subsidiaritätsprinzip | Kompendium_der_Soziallehre.pdf |
+
+SE hat die beiden Böttigheimer-Abschnitte im hochgeladenen MD-Archiv geprüft; Klippert Kap. 2 B aus vorhandenem Inhaltsverzeichnis, Kap. 5 F.3 aus AP7-Quellenpräzisierung; die lokale Textabdeckung aller acht Fälle ist vor Ranking zu prüfen. Can. 854/976 waren in früheren Ausgaben als Distraktoren sichtbar, sind neue Fragen, aber kein vollständig verblindeter Holdout. RE17 betrifft einen anderen Teil des AP7-Falls P03 als RE09/10. Gleiche sieben Dateien und 5852 Chunks, Corpus SHA256 0c3ce0e7b50766d856e0327b4784be94dffa14959af634e8f03273333c234ca7. Keine repräsentative Stichprobe und keine Prüfung unbekannter Werke. Keine Rohtexte im Repo.
+
+## Durchführung
+1. Vor dem Ranking mittels vorhandener Corpus-Review-Funktion tatsächliche Textabdeckung der erwarteten Abschnitte prüfen; reine Inhaltsverzeichnis-Treffer nicht als belegte Volltextabdeckung werten. Fehlende Abschnitte BLOCKED, nicht Retrieval-FAIL. Relevanzkriterium ist geeigneter fachlicher Abschnitt, keine exklusive Chunk-ID oder Seite; alternative fachlich gleichwertige Abschnitte bei der Beurteilung anhand Originaltext prüfen. Explizite Norm-/Werkbindung einhalten. Bei RE15 ist der konkrete Normkontext (falsche Beschuldigung der Verführung zur Sünde gegen das sechste Gebot) maßgeblich; nicht zu beliebiger falscher Beschuldigung verallgemeinern.
+2. Ranking mit unveränderten Parametern: E5-small (bestehender BA-Gutachter-v1-ONNX-Adapter, query:/passage:, 512 Tokens), normalisiertes BM25 (AP-RE-04), RRF (BM25-30 + E5-10, c=60, Gleichgewicht). Top10 speichern, Top5 primär. Keine Änderung der Queries oder Parameter nach Sichtung der Ranglisten. Explizite Normreferenzen zusätzlich deterministischer exakter Heading-Lookup als Offline-Kontrolle; nicht mit nativem OpenWebUI grep/view verwechseln. MiniLM als bisherige Vergleichsbaseline; erneuter MiniLM-Lauf nur bei entscheidungsrelevantem Bedarf. Kein Cross-Encoder zunächst. 
+3. Section Hit@5/10 sowie Navigation getrennt, je Query geeignete Fundstelle und erste Rangposition. Mehrteilige Evidenz getrennt prüfen. Navigation erst nach tatsächlichem Öffnen des Zielabschnitts als erfolgreiches End-to-End-Retrieval zählen. Zeiten und Modell-/Corpus-Provenienz erfassen. Keine feste neue Abnahmeschwelle. Ergebnis des kleinen Tests deskriptiv; bei kritischen Fehlern gezielt analysieren, nicht denselben Testsatz nachoptimieren und als unabhängig ausgeben.
+4. Erst anschließend native Werkzeugkette (list/grep/query/view), tatsächlicher Originalabruf und Rechte/Isolation prüfen. E5-Transfer in OpenWebUI benötigt korrekte Präfixe und getrennten Index. Keine globale Modellumschaltung oder Reindexierung ohne PO-Freigabe. 
+## Status
+NOT_RUN. Vorprüfung der lokalen Referenzabschnitte ausstehend; nach deren Prüfung Runner für neuen Testsatz, keine Wiederholung alter Gold-Chunk-Metrik. Frühere Matrix wurde nicht persistiert; E5 muss für diesen Korpus nochmals berechnet oder anhand nachgewiesener identischer Provenienz wiederverwendet werden. 
