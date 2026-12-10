@@ -1,0 +1,31 @@
+# AP-RE-07 – Ergebnis des zweiten Retrieval-Testsatzes
+Stand 10.12.2026. Bezug: [fixierter Testplan](../../docs/testing/AP_RE_07_CONFIRMATION_2026-12-10.md) (0af7363958c9ec886ec8c55963957328455eb55c), Runner retrieval_confirmation.py (25f4e6fbac5883b3e985dbd69073d2226c3e53d6), [AP-RE-06b](2026-12-10-AP-RE-06B-SECTION-COMPARISON.md). Keine Änderung der Requirements-Baseline, main, Praxiserprobung oder Installation.
+
+## Durchführung und Provenienz
+PO führte Selftest, Referenzprüfung, Ranking und anschließende Textausgabe auf dem Homeserver aus; SE prüfte die gelieferten Ausgaben. Selftest PASS (synthetische Tests, keine Inferenz); acht Rankings erfolgreich erzeugt. Alle acht vorgesehenen Referenzabschnitte im lokalen Corpus lokalisiert; der ursprünglich offene RE17 wurde über die tatsächliche Überschrift und später die Textpassagen C05335/C05336 bestätigt. Referenzprüfung vor Ranking für RE17 auf Überschriftenebene, Volltextbestätigung danach. Keine Änderung der vorab fixierten Queries oder erwarteten Abschnitte. Gleichwertige fachliche Passagen zulässig; keine exklusiven Gold-Chunk-IDs.
+- Corpus: sieben Dateien, 5852 Chunks, SHA256 0c3ce0e7b50766d856e0327b4784be94dffa14959af634e8f03273333c234ca7.
+- E5-small: vorhandener BA-Gutachter-v1-ONNX-Adapter, Git-Blob 3d2ecce40821b01539f3e5c5f5520f52c4640b6c; model.onnx SHA256 ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665; Tokenizer/Config-Fingerprints im lokalen result-confirmation.json. ONNX Runtime 1.29.0, Transformers 4.57.6, Tokenizers 0.22.2, NumPy 2.5.5; CPUExecutionProvider, 2 Threads, Batch 16, 512 Tokens, query:/passage: mit Leerzeichen.
+- Modellladen 1.806 s; Indexberechnung inklusive Cache-Schreiben 2110.441 s (35:10 min); Cache erstmals erzeugt, cache_reused=false. Wiederverwendung noch nicht praktisch getestet. E5-Abfragezeiten ca. 22–73 ms, Mittel ca. 36 ms; lexikalische Suche inkl. RRF ca. 40–136 ms. Keine End-to-End-Zeiten, keine native OpenWebUI-Inferenz, keine neue Ressourcenspitzenmessung. Transformers-Warnung zu fehlenden PyTorch/TensorFlow/Flax-Backends bei Verwendung des ONNX-Adapters nicht fatal.
+- Normalisiertes BM25 und RRF unverändert aus AP-RE-04/05, BM25-30 + E5-10, gleiche Gewichtung, c=60; direkte Heading-Suche für RE13/14. Keine Cross-Encoder-Inferenz.
+
+## Fachliche Section-Hit-Bewertung
+SE-Bewertung der vorhandenen Top5 und Referenzauszüge. Die Tabelle nennt jeweils mindestens einen tatsächlich belegten Zeugen mit Rang, nicht zwingend den frühesten relevanten Treffer. FAIL = kein fachlich geeigneter Abschnitt in den geprüften Top5. Kapitel-/Inhaltsverzeichnis-Hinweise ohne Zieltext bleiben separat; bloße thematische Nähe genügt nicht. Kein Anspruch auf vollständige Originallektüre oder unabhängige fachliche Abnahme.
+
+| Query | E5-small | BM25 normalisiert | RRF normalisiert |
+|---|---|---|---|
+| RE13 | FAIL | PASS C02576 #1 | PASS C02576 #2 |
+| RE14 | FAIL | PASS C02594 #1 | PASS C02594 #3 |
+| RE15 | PASS C02600 #1 | FAIL | PASS C02600 #3 |
+| RE16 | PASS C05003 #1 | FAIL | PASS C05003 #3 |
+| RE17 | PASS C05335 #3 | PASS C05342 #5 | PASS C05335 #4 |
+| RE18 | PASS C00081 #3 | PASS C00092 #4 | PASS C00081 #4 |
+| RE19 | FAIL | PASS C00162 #1 | PASS C00162 #2 |
+| RE20 | PASS C03912 #2 | PASS C03912 #2 | PASS C03912 #1 |
+| **Section Hit@5** | **5/8** | **6/8** | **8/8** |
+
+RE13/14: E5 findet die gesuchten Canones nicht in den Top10; deterministische Heading-Suche liefert jeweils genau den richtigen Canon (C02576/C02594). RE15: Can. 982 wird semantisch gefunden; lexikalische Top5 enthalten andere Normen oder irrelevante Texte. Spezifischen Tatbestand der falschen Beschuldigung einer Verführung im Zusammenhang mit der Beichte nicht zu beliebiger falscher Beschuldigung verallgemeinern. RE16: Klippert Kap. 2 B, C05003–06; BM25 Top5 betreffen andere Abschnitte/Werke. RE17: C05335 enthält den richtigen Abschnitt Kap. 5 F.3.a, C05342 ist ein fachlich geeigneter Teil desselben übergeordneten Abschnitts F.3 (geistliche Prinzipien aus dem Text ableiten; Übergang zu d). Inhaltsverzeichnis C04930 nicht als direkter Treffer gezählt. RE18: C00080/81/89/92 im Abschnitt Analoge Gottrede; C00081 und C00092 geben den fachlich relevanten Sachverhalt wieder. RE19: C00162 enthält die Begründung der Unabgeschlossenheit, bei E5 erst Rang 8, daher FAIL für Top5, nachgewiesener Top10-Hit. RE20: C03912 behandelt die Eigenverantwortung kleinerer Einheiten im maßgeblichen Abschnitt Nr. 185–188; C03909 ist weitere direkte Evidenz. Keine vollständige Top10-Neubewertung sämtlicher Varianten.
+
+## Zusammenführung und technische Entscheidungsempfehlung
+AP-RE-06b / AP-RE-07: E5 7/8 + 5/8 = 12/16 (75 %); BM25 normalisiert 7/8 + 6/8 = 13/16 (81.25 %); normalisiertes Hybrid-RRF 8/8 + 8/8 = 16/16 (100 %). Navigationstreffer nicht als direkte Treffer eingerechnet. Deskriptive Zusammenfassung zweier kleiner Testsätze desselben Corpus, keine repräsentative Stichprobe und kein Beweis allgemeiner 100-%-Qualität. Erster Satz explorativ, zweiter vorab festgelegt, aber nicht vollständig verblindet und keine unabhängigen Dokumente. E5 plus deterministische Normsuche erzielt im zweiten Satz 7/8 (RE19 bleibt bei Top5 offen); dies ist eine Kombination der offline gemessenen Ergebnisse, keine nachgewiesene Modell-Werkzeug-Orchestrierung.
+
+SE empfiehlt native OpenWebUI-Erprobung: A MiniLM-Bestand als Baseline, B E5-small mit korrekten Präfixen und gezieltem Originaltextzugriff, C E5-small mit nativem Hybrid Retrieval und gezieltem Originaltextzugriff. Kein zusätzlicher Cross-Encoder, keine eigene Retrieval Engine und keine PDF-MD-Migration aus diesen Befunden ableitbar. Native BM25-Tokenisierung, Kandidatensteuerung, Kompressor/Reranking und Embedding-Backend unterscheiden sich vom Offline-Pilot; Gleichwertigkeit nicht unterstellen. Zunächst isolierte Instanz mit separater Datenhaltung; kein globaler Modellwechsel/Reindexing in der laufenden Installation. Prüfen, ob Betreiber DRS:KI entsprechende Einstellungen bereitstellen kann. Treffer und tatsächliche Originalabschnittsöffnung anhand Tool-Traces nachweisen. Technische Konfiguration und Ausführung der nativen Integration noch offen; keine Produktions- oder fachliche Freigabe. Rohtexte, personenbezogene EPUB-Metadaten, Vektoren und lokale JSON-Ergebnisse nicht im Repository.
