@@ -18,6 +18,16 @@ MODEL = Path("/app/models/msmarco-MiniLM-L6-en-de-v1")
 LIMIT = 256
 
 
+def supported_limit(config, tokenizer_limit):
+    capacity = int(config["max_position_embeddings"])
+    family = config["model_type"]
+    if family in ("roberta", "xlm-roberta"):
+        capacity -= int(config["pad_token_id"]) + 1
+    elif family != "bert":
+        raise ValueError("Unverified position scheme: " + family)
+    return min(capacity, int(tokenizer_limit))
+
+
 def rank_scores(ids, scores):
     if len(ids) != len(scores) or len(set(ids)) != len(ids):
         raise ValueError("Invalid candidate/score counts")
@@ -42,13 +52,17 @@ def selftest():
     assert fuse(["a", "b"], ["b", "c"])[0] == "b"
     assert recall(["a", "b"], [["a"], ["b"]]) == 1
     assert metrics(["b", "a"], [["a"]])["mrr@10"] == 0.5
-    print("Selftest PASS (ranking, ties, finite scores, metrics)")
+    assert supported_limit({"model_type": "bert", "max_position_embeddings": 512}, 512) == 512
+    assert supported_limit({"model_type": "xlm-roberta", "max_position_embeddings": 514, "pad_token_id": 1}, 512) == 512
+    assert supported_limit({"model_type": "bert", "max_position_embeddings": 512}, 256) == 256
+    print("Selftest PASS (ranking, ties, finite scores, metrics, token limits)")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", nargs="?", type=Path)
     parser.add_argument("--selftest", action="store_true")
+    parser.add_argument("--max-length", type=int, choices=(256, 512), default=LIMIT)
     args = parser.parse_args()
     if args.selftest:
         selftest()
@@ -56,6 +70,7 @@ def main():
     if args.work is None:
         parser.error("work directory required")
     root = args.work
+    limit = args.max_length
     rows, sha = load_corpus(root/"corpus.jsonl")
     gold = validate_gold(root/"gold.json", rows)
     if sha != CORPUS_SHA or hashlib.sha256((root/"gold.json").read_bytes()).hexdigest() != GOLD_SHA:
@@ -96,9 +111,32 @@ def main():
 
     start = time.monotonic()
     model = LocalCrossEncoderReranker(model_path=MODEL, threads=2, batch_size=16,
-                                     max_length=LIMIT)
+                                     max_length=limit)
     load_seconds = time.monotonic()-start
     model_sha = hashlib.sha256((MODEL/"model.onnx").read_bytes()).hexdigest()
+    config = json.loads((MODEL/"config.json").read_text())
+    capacity = supported_limit(config, model.tokenizer.model_max_length)
+    if limit > capacity:
+        raise ValueError(f"Requested {limit} exceeds verified config/tokenizer capacity {capacity}")
+    if limit == 512:
+        baseline = json.loads((root/"result-reranker.json").read_text())
+        expected = {"corpus_sha256": sha, "gold_sha256": GOLD_SHA,
+                    "candidate_file_sha256": hashlib.sha256(prior_path.read_bytes()).hexdigest(),
+                    "model_sha256": model_sha, "adapter_blob": actual_blob,
+                    "max_pair_tokens": 256, "threads": 2, "batch_size": 16,
+                    "provider": model.info.provider}
+        if any(baseline.get(k) != v for k, v in expected.items()):
+            raise ValueError("256-token baseline provenance mismatch")
+        for q, (_, candidates) in fixed.items():
+            if set(baseline["details"][q]["cross_encoder_full_ranking"]) != set(candidates):
+                raise ValueError("256-token baseline candidate mismatch: " + q)
+        # Exercise the actual ONNX graph at exactly 512 input positions before ranking.
+        smoke_query, smoke_text = "Test", "Test " * 1024
+        shape = model._tokenize(smoke_query, [smoke_text])["input_ids"].shape
+        if tuple(shape) != (1, limit):
+            raise ValueError("Unexpected ONNX smoke input shape: " + str(shape))
+        rank_scores(["smoke"], model.score(smoke_query, [smoke_text]))
+        print(f"ONNX {limit}-token smoke PASS; capacity {capacity}", file=sys.stderr, flush=True)
     variants = {v: {} for v in ("bm25_normalized", "e5", "rrf", "cross_encoder")}
     details = {}
     for q, query in QUERIES.items():
@@ -118,7 +156,7 @@ def main():
         details[q] = {
             "candidate_count": len(candidates),
             "candidate_recall": recall(candidates, gold[q]),
-            "pairs_over_limit": sum(n > LIMIT for n in lengths),
+            "pairs_over_limit": sum(n > limit for n in lengths),
             "max_pair_tokens": max(lengths, default=0),
             "rerank_seconds": seconds,
             "cross_encoder_gold_ranks": gold_ranks(ranked, gold[q]),
@@ -130,7 +168,10 @@ def main():
               "candidate_file_sha256": hashlib.sha256(prior_path.read_bytes()).hexdigest(),
               "chunks": len(rows), "candidate_ceiling": ceiling,
               "adapter_blob": actual_blob, "model_sha256": model_sha,
-              "model_path": str(MODEL), "max_pair_tokens": LIMIT,
+              "model_path": str(MODEL), "max_pair_tokens": limit,
+              "verified_config_tokenizer_capacity": capacity,
+              "model_type": config["model_type"],
+              "smoke_512": "PASS" if limit == 512 else "NOT_RUN",
               "provider": model.info.provider, "threads": 2, "batch_size": 16,
               "load_seconds": load_seconds,
               "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
