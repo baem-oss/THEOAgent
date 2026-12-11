@@ -1,6 +1,6 @@
 # THEOAgent – Praxiserprobung in DRS:KI
 
-**Stand:** 04.12.2026 · **Status:** Vorbereitung der Praxiserprobung; Beginn nach Freigabe
+**Stand:** 11.12.2026 · **Status:** Vorbereitung der Praxiserprobung; Beginn nach Freigabe
 
 Diese Anleitung richtet sich an das Team, das die Praxiserprobung von THEOAgent vorbereitet und begleitet. Sie erläutert, welche Komponenten benötigt werden, wie THEOAgent eingerichtet wird und welche organisatorischen Aufgaben anstehen.
 
@@ -44,6 +44,28 @@ Dieser Abschnitt richtet sich an Personen mit den erforderlichen Administrations
 | `SHOW_DIAGNOSTICS` | `true`, wenn die angezeigten Diagnoseinformationen für die Erprobung zugelassen sind | Zeigt technische Informationen am Ende der Antwort an; sie helfen bei der Fehleranalyse |
 
 Für die internen Werkzeuge müssen `view_skill`, `list_knowledge`, `grep_knowledge_files`, `query_knowledge_files` und `view_knowledge_file` verfügbar sein. Für die Internetrecherche werden `search_web` und `fetch_url` benötigt. Die technischen Verantwortlichen prüfen deren Verfügbarkeit, Schnittstellen und Berechtigungen. Bei Abweichungen unterstützt das Projektteam.
+
+### Empfohlene Einstellungen für die Suche in der Fachbibliothek
+
+THEOAgent nutzt die vorhandenen Suchwerkzeuge von OpenWebUI: die inhaltliche Suche, die gezielte Textsuche und den Abruf der relevanten Originalpassagen. Zusätzliche Retrieval-Software ist für den Einstieg in die Erprobung nicht vorgesehen.
+
+Die folgende Konfiguration ist eine Empfehlung aus der lokalen Erprobung, keine bereits bestätigte DRS:KI-Konfiguration. Der Betreiber prüft zunächst die vorhandene Installation, die Verfügbarkeit des Modells und die Auswirkungen auf andere Anwendungen. Die Dokumenteinstellungen gelten in OpenWebUI installationsweit.
+
+| Einstellung | Empfehlung für die Erprobung |
+|---|---|
+| Embedding-Modell | `intfloat/multilingual-e5-small` (lokal, SentenceTransformers) |
+| Anfragepräfix | `RAG_EMBEDDING_QUERY_PREFIX="query: "` |
+| Dokumentpräfix | `RAG_EMBEDDING_CONTENT_PREFIX="passage: "` |
+| Hybrid-Suche | Aus |
+| Top-K | 5 |
+| Top-K Reranker | 5 (bei deaktivierter Hybrid-Suche ohne Bedeutung für die native Vektorsuche) |
+| Separates Reranking-Modell | Keines |
+| Chunk-Größe / Überlappung | 1000 / 100 Zeichen bei Standard-Textsplitter |
+| Dokumentenextraktion | Tika |
+
+Die Leerzeichen am Ende beider Präfixe gehören zum Wert. Der Betreiber stellt das vollständige Embedding-Modell bereit und prüft vor der Neuindexierung, dass die tatsächliche OpenWebUI-Embedding-Funktion ein Testdokument verarbeiten und wiederfinden kann. Bei einem Wechsel des Embedding-Modells oder der Präfixe müssen die betroffenen Vektorindizes neu aufgebaut werden; gleiche Vektordimensionen bedeuten nicht, dass die Indizes kompatibel sind. Vorher Daten und Konfiguration sichern, Auswirkungen und Ressourcenbedarf klären. Die Originaldateien bleiben in ihren bisherigen Formaten (insbesondere PDF). Nach Abschluss die Dateiabdeckung der relevanten Wissenssammlungen und den Zugriff aus dem THEOAgent-Profil prüfen. Eine bloße Abschlussmeldung der Indexierung reicht nicht.
+
+**Bekannte Einschränkung:** Bei OpenWebUI 0.11.4 mit ChromaDB scheiterte die Hybrid-Suche lokal beim vollständigen Abruf einer Wissenssammlung mit rund 45.000 Textabschnitten an `too many SQL variables`. Die reine E5-Vektorsuche lieferte im anschließenden Live-Test verwertbare Treffer; THEOAgent konnte ergänzend per Textsuche die relevante Originalpassage abrufen. Das belegt die grundsätzliche Funktionsfähigkeit dieser lokalen Kombination, nicht die Qualität sämtlicher Suchfälle. Deshalb wird die Hybrid-Suche für den Einstieg nicht empfohlen. Falls DRS:KI andere Komponenten oder Einstellungen verwendet, prüfen die technischen Verantwortlichen deren tatsächliche Funktionsfähigkeit; eine installationsweite Umstellung erfolgt nur mit Zustimmung des Betreibers.
 
 ### Welche Daten dürfen verwendet werden?
 
