@@ -74,8 +74,27 @@ def main():
         desc, body = split_skill(raw, canonical)
         sources[sid] = (raw, desc, body)
 
-    token = getpass.getpass("OpenWebUI-Admin-Sessiontoken (nur lokal, verborgen): ").strip()
-    require(bool(token), "Token fehlt")
+    email = input("OpenWebUI-Admin E-Mail: ").strip()
+    password = getpass.getpass("OpenWebUI-Admin Passwort (nur lokal, verborgen): ")
+    require(bool(email and password), "Anmeldedaten fehlen")
+    req = urllib.request.Request(
+        "http://127.0.0.1:5000/api/v1/auths/signin",
+        data=json.dumps({"email": email, "password": password}).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            session = json.load(resp)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"OpenWebUI-Anmeldung fehlgeschlagen: HTTP {e.code}") from None
+    finally:
+        del password, req
+    require(session.get("role") == "admin", "Administratorkonto erforderlich")
+    token = session.get("token")
+    require(bool(token), "Anmeldung ohne Sessiontoken")
+    del session
+    print("ADMIN-ANMELDUNG PASS")
 
     def api(path, payload=None, missing_ok=False):
         url = "http://127.0.0.1:5000/api/v1/" + path
