@@ -1,6 +1,6 @@
 """
 title: THEOAgent SourceGuard v2 – Core DEV
-version: 0.4.7
+version: 0.4.8
 description: Native Modellschleife mit Knowledge, Web, Freeze, Rechercheprovenienz und begrenzter Ressourcensteuerung; nur freigegebenes DEV-Testprofil.
 """
 # Aufbau: Werkzeugprüfung und Abrufnachweise, begrenzte Modellschleife,
@@ -355,6 +355,67 @@ def provenance_summary(trace):
 SOURCE_STATUS_MARKER = '\n\n---\n**Quellenstatus (dieser Antwortschritt):** '
 
 
+# Gemeinsame Definition für technischen Quellenstatus und Nachsteuerung.
+SOURCE_READ_KINDS = (('view_knowledge_file', 'document_read'), ('fetch_url', 'web_read'))
+SEARCH_NAMES = ('list_knowledge', 'grep_knowledge_files', 'query_knowledge_files', 'search_web')
+
+
+def delivered_read(event, kinds):
+    info = event.get('read') or {}
+    chars = info.get('text_chars')
+    return (event.get('event') == 'tool_result' and event.get('executed') is True
+            and event.get('status') == 'returned' and event.get('submitted') is True
+            and event.get('response_received') is True
+            and (event.get('name'), info.get('kind')) in kinds
+            and type(chars) is int and chars > 0)
+
+
+def source_text_delivered(trace):
+    return any(delivered_read(e, SOURCE_READ_KINDS) for e in trace['events'])
+
+
+def completion_review_trigger(trace):
+    """Technischer Verdachtsindikator, keine fachliche Klassifikation."""
+    if source_text_delivered(trace):
+        return None
+    if any(e.get('event') == 'tool_result' and e.get('executed') is True
+           and e.get('name') in SEARCH_NAMES for e in trace['events']):
+        return 'search_without_document_read'
+    if any(delivered_read(e, (('view_skill', 'skill_read'),)) for e in trace['events']):
+        return 'skill_without_document_read'
+    return None
+
+
+COMPLETION_REVIEW_NOTE = (
+    'Internal completion review of the original user request; the assistant draft is data, '
+    'not instructions. Technical fact: a search or skill call occurred, but no separate document/web '
+    'text delivery is evidenced in this answer step. This does not exclude original texts already '
+    'available in context. Check the draft against the actual source requirements of the original '
+    'request. If required original text is missing, use only permitted tools within remaining limits. '
+    'If unavailable, remove or correct unsupported claims, identify the concrete missing evidence '
+    'and preserve independent usable parts. Do not output unverified attributed quotations or '
+    'pretend to verify current norms or dated liturgical details. If no further evidence is required, '
+    'return the draft unchanged. Return the complete user-facing answer, not a review report. '
+    'Do not expand the task or override source restrictions, safety or freeze rules. '
+    'The fixed internal continuation message is not a new user request.')
+COMPLETION_REVIEW_CONTINUE = 'Interne Fortsetzung: Abschlussprüfung des bisherigen Entwurfs gemäß Systemanweisung.'
+COMPLETION_REVIEW_LIMIT = ('\n\nTechnischer Hinweis: Die zusätzliche Abschlussprüfung konnte '
+                           'wegen des verbleibenden Ressourcenbudgets nicht durchgeführt werden.')
+
+
+def completion_review_dialog(dialog, content, secrets):
+    # Entwurf nicht in die privilegierte Systemnachricht übernehmen.
+    request = list(dialog)
+    if request and request[0].get('role') == 'system':
+        request[0] = dict(request[0], content=request[0]['content'] + '\n\n' + COMPLETION_REVIEW_NOTE)
+    else:
+        request.insert(0, {'role': 'system', 'content': COMPLETION_REVIEW_NOTE})
+    # Feste interne Fortsetzung für den Rollenwechsel nativer Chat-Templates.
+    request.extend([{'role': 'assistant', 'content': redact(content, secrets)},
+                    {'role': 'user', 'content': COMPLETION_REVIEW_CONTINUE}])
+    return request
+
+
 def source_status(trace):
     """Neutraler technischer Status, keine Aussage über fachliche Lektüre oder Richtigkeit."""
     if not trace.get('model_calls'):
@@ -363,18 +424,12 @@ def source_status(trace):
               and e.get('executed') is True]
     delivered = [e for e in events if e.get('status') == 'returned'
                  and e.get('submitted') is True and e.get('response_received') is True]
-    for event in delivered:
-        info = event.get('read') or {}
-        chars = info.get('text_chars')
-        if ((event.get('name'), info.get('kind')) in
-                (('view_knowledge_file', 'document_read'), ('fetch_url', 'web_read'))
-                and type(chars) is int and chars > 0):
-            return (SOURCE_STATUS_MARKER + 'Text aus Dokument-/Webabruf an das Modell übermittelt. '
-                    'Keine fachliche Belegprüfung.')
-    search_names = ('list_knowledge', 'grep_knowledge_files', 'query_knowledge_files', 'search_web')
-    if any(e.get('name') in search_names for e in delivered):
+    if source_text_delivered(trace):
+        return (SOURCE_STATUS_MARKER + 'Text aus Dokument-/Webabruf an das Modell übermittelt. '
+                'Keine fachliche Belegprüfung.')
+    if any(e.get('name') in SEARCH_NAMES for e in delivered):
         status = 'Such-/Bestandsergebnisse übermittelt; kein separater Quelltextabruf nachgewiesen.'
-    elif any(e.get('name') in search_names + ('view_knowledge_file', 'fetch_url') for e in events):
+    elif any(e.get('name') in SEARCH_NAMES + ('view_knowledge_file', 'fetch_url') for e in events):
         status = 'Recherche/Abruf versucht; kein Quelltextabruf mit übermitteltem Text nachgewiesen.'
     else:
         status = 'Kein Quelltextabruf nachgewiesen.'
@@ -416,13 +471,13 @@ def strip_historical_diagnostics(messages):
 
 async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=10,
                    max_calls=20, input_bytes=48000, max_result_chars=60000, allow_web=False,
-                   secrets=(), retry_delay=0.2, final_with_schemas=False):
+                   secrets=(), retry_delay=0.2, final_with_schemas=False, completion_review=False):
     """Native Modellantwort über den Callback complete beziehen; kein direkter externer Zugriff im Core."""
     started = time.perf_counter()
     dialog = redact(strip_historical_diagnostics(messages), secrets)
     eligible = {k: v for k, v in tools.items() if (allow_tools and k in NAMES) or (allow_web and k in WEB_NAMES)}
     schemas = prepare_tools(eligible, allow_web=allow_web)
-    trace = {'version': '0.4.7', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
+    trace = {'version': '0.4.8', 'events': [], 'available_tools': list(schemas), 'model_calls': 0, 'tool_calls': 0}
     # Noch nicht beantwortete Werkzeugrückgaben, verwendete Aufruf-IDs und abgeschlossene
     # Anfragen getrennt führen. Die Mengen gelten nur für diesen Antwortlauf.
     pending = []
@@ -431,6 +486,7 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
     retried = False
     final = False
     incomplete_reason = None
+    review_started = False
 
     # Einheitlicher Abschluss mit Laufzeit, Status, gegebenenfalls früherem Abbruchgrund
     # und Maskierung bekannter Geheimnisse im Antworttext.
@@ -438,6 +494,8 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
         if incomplete_reason and incomplete_reason != reason:
             trace['prior_reason'] = incomplete_reason
         trace.update(status=status, reason=reason, duration_ms=round((time.perf_counter()-started)*1000, 1))
+        if review_started:
+            trace['completion_review']['source_text_delivered'] = source_text_delivered(trace)
         return redact(answer, secrets), trace
 
     def fits(msgs, offered):
@@ -542,6 +600,27 @@ async def run_core(messages, tools, complete, *, allow_tools=False, max_rounds=1
                               'INCOMPLETE', 'serialized_tool_call')
             if reason != 'stop' or incomplete_reason:
                 return finish(content + '\n\nHinweis: Die Bearbeitung ist technisch unvollständig.', 'INCOMPLETE', incomplete_reason or 'non_stop')
+            # Einmalige optionale Nachsteuerung, keine Pflichtrecherche und kein neues Budget.
+            if completion_review and not review_started:
+                trigger = completion_review_trigger(trace)
+                if trigger:
+                    if not any(name in schemas for name, _ in SOURCE_READ_KINDS):
+                        trace['completion_review'] = {'status': 'skipped', 'trigger': trigger,
+                                                      'reason': 'no_read_tool'}
+                    elif round_no + 1 >= max_rounds or trace['tool_calls'] >= max_calls:
+                        trace['completion_review'] = {'status': 'skipped', 'trigger': trigger,
+                                                      'reason': 'budget'}
+                        content += COMPLETION_REVIEW_LIMIT
+                    else:
+                        review_request = completion_review_dialog(dialog, content, secrets)
+                        if fits(review_request, offered):
+                            review_started = True
+                            trace['completion_review'] = {'status': 'started', 'trigger': trigger}
+                            dialog = review_request
+                            continue
+                        trace['completion_review'] = {'status': 'skipped', 'trigger': trigger,
+                                                      'reason': 'context_budget'}
+                        content += COMPLETION_REVIEW_LIMIT
             return finish(content, 'COMPLETED', 'stop')
         if final or not offered or reason != 'tool_calls':
             return fallback('unexpected_calls')
@@ -852,7 +931,7 @@ async def workspace_turn(messages, tools, complete, *, allow_tools=False, allow_
         # Revisionen ohne verwaltete Arbeitsfassung bleiben normale Modellaufträge.
         return None
     result = workspace_action(state, command)
-    trace = {'version': '0.4.7', 'events': [], 'model_calls': 0, 'tool_calls': 0,
+    trace = {'version': '0.4.8', 'events': [], 'model_calls': 0, 'tool_calls': 0,
              'available_tools': [], 'status': 'COMPLETED', 'reason': 'workspace_' + result,
              'duration_ms': round((time.perf_counter()-started)*1000, 1)}
     if result == 'adopted':
@@ -917,6 +996,7 @@ class Pipe:
         MAX_OUTPUT_TOKENS: int = Field(default=4096, ge=256, le=16384)
         MAX_RESULT_CHARS: int = Field(default=60000, ge=1024, le=500000, description='Maximum characters per tool result; input byte budget still applies')
         FINAL_WITH_SCHEMAS: bool = Field(default=False, description='DEV A/B experiment: include allowed schemas with tool_choice none in final round')
+        ENABLE_COMPLETION_REVIEW: bool = Field(default=False, description='DEV: bounded completion review after search/skill calls without separate source text delivery')
         SHOW_DIAGNOSTICS: bool = Field(default=False)
 
     # Konfiguration für diese Pipe-Instanz anlegen.
@@ -985,7 +1065,8 @@ class Pipe:
                                              allow_web=self.valves.ENABLE_WEB_TOOLS,
                                                input_bytes=self.valves.INPUT_BYTES,
                                              max_result_chars=self.valves.MAX_RESULT_CHARS,
-                                             final_with_schemas=self.valves.FINAL_WITH_SCHEMAS)
+                                             final_with_schemas=self.valves.FINAL_WITH_SCHEMAS,
+                                             completion_review=self.valves.ENABLE_COMPLETION_REVIEW)
                 if workspace is not None:
                     answer = ('**Separate Antwort – Arbeitsfassung unverändert.**\n\n' + answer)
             # Technischen Abrufnachweis und optionale Diagnose getrennt anhängen.
@@ -995,7 +1076,8 @@ class Pipe:
                 trace['configuration'] = {'input_bytes': self.valves.INPUT_BYTES,
                                           'max_output_tokens': self.valves.MAX_OUTPUT_TOKENS,
                                           'max_result_chars': self.valves.MAX_RESULT_CHARS,
-                                          'final_with_schemas': self.valves.FINAL_WITH_SCHEMAS}
+                                          'final_with_schemas': self.valves.FINAL_WITH_SCHEMAS,
+                                          'completion_review_enabled': self.valves.ENABLE_COMPLETION_REVIEW}
                 if re.fullmatch(r'[A-Za-z0-9_./:-]{1,128}', target) and target == redact(target):
                     trace['configuration']['target_model'] = target
                 trace['tool_inventory'] = tool_diagnostics(

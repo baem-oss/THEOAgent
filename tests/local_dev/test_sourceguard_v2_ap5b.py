@@ -182,7 +182,7 @@ class AP5bTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payloads[-1]['tool_choice'], 'none')
         self.assertTrue(payloads[-1]['tools'])
         trace = json.loads(answer.split('```json\n')[-1].split('\n```')[0])
-        self.assertEqual(trace['version'], '0.4.7')
+        self.assertEqual(trace['version'], '0.4.8')
         self.assertEqual(trace['configuration']['max_result_chars'], 200000)
         self.assertEqual(trace['configuration']['target_model'], 'google/gemma-4-31b-it')
         self.assertEqual(trace['tool_calls'], 10)
